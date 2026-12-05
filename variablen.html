@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Einführung Variablen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday learning, klar für Beamer und Schülergerät
+   IDEA Karopapier aus dem Matheheft; Streichhölzer auf dem Pult; die Variable als Schachtel mit einer Zahl drin
+   PICTURE das live wachsende Streichholzmuster, darunter die Term-Maschine mit der Schachtel
+   COLOUR Papier weiss mit Karo, Tinte dunkelblau, Variable blau, Holz ocker, Zündkopf rot
+   TYPE Lexend 800 + Lexend
+   LAYOUT Titel oben, jede Station ein Band: Bild links gross, Tabelle/Aufgabe rechts; Handy gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfe,#0f1626);--grid:light-dark(#dde8f4,#1a2640);--ink:light-dark(#14213d,#e8edf8);--mut:light-dark(#566380,#a1aec8);--card:light-dark(#ffffff,#152039);--line:light-dark(#c9d6e6,#2a3a5c);--v:light-dark(#2350d8,#86a2ff);--wood:light-dark(#d9a441,#e7b85a);--head:light-dark(#d4245a,#ff6f96);--ok:light-dark(#1d7a46,#5fd394);--bad:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0;font-weight:800}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+button.main{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:700}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+input[type=number]{font-size:16px;width:5.5em;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums}
+input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.vb{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;padding:0 .3em;border:3px solid var(--v);border-radius:8px;color:var(--v);font-weight:800;line-height:1.35;background:color-mix(in srgb,var(--v) 10%,var(--card))}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+h1{font-size:clamp(32px,4.6vw,50px)}
+.lead{margin:12px 0 0;max-width:40em;color:var(--mut)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+</style>
+<header class="band">
+ <div class="wrap">
+  <h1>Einführung in Variablen</h1>
+  <p class="lead">Eine Variable ist ein Platzhalter für eine Zahl. Mit ihr kannst du eine Regel aufschreiben, die für <b>alle</b> Zahlen gilt, statt jedes Beispiel einzeln zu rechnen.</p>
+  <nav class="nav"><a href="#muster">1 Streichholzmuster</a><a href="#maschine">2 Term-Maschine</a><a href="#merke">3 Merke</a></nav>
+ </div>
+</header>
+
+<style>
+.st{display:grid;gap:16px}
+@media(min-width:900px){.st{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.st h2{font-size:clamp(24px,3vw,32px)}
+.fig{position:relative;min-height:260px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Lexend,system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.big{font-size:clamp(28px,4vw,40px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{flex:1 1 180px;accent-color:var(--v);height:44px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:700}
+tr.on td{background:color-mix(in srgb,var(--wood) 22%,var(--card));font-weight:700}
+tr.gen td{color:var(--v);font-weight:800}
+.blur{filter:blur(7px);user-select:none}
+.q{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.fb{font-weight:700;min-height:1.5em;margin:6px 0 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.new{animation:pop .35s ease-out both}
+</style>
+<section class="band" id="muster" style="padding-top:0">
+ <div class="wrap st">
+  <div class="panel">
+   <h2>1 Wie viele Hölzer braucht es?</h2>
+   <p class="mut" style="margin:6px 0 0">Quadrate werden in einer Reihe aus Streichhölzern gelegt. Lege mit dem Regler mehr Quadrate.</p>
+   <div class="fig"><svg id="m" role="img" aria-label="Streichholzmuster"></svg></div>
+   <div class="ctl">
+    <span class="big"><span id="nOut">3</span> <span class="mut" style="font-size:.5em;font-weight:500">Quadrate</span></span>
+    <input id="n" type="range" min="1" max="10" value="3" aria-label="Anzahl Quadrate">
+    <span class="big" style="color:var(--wood)"><span id="hOut">10</span> <span class="mut" style="font-size:.5em;font-weight:500">Hölzer</span></span>
+   </div>
+   <div class="ctl">
+    <button id="grp" type="button" aria-pressed="false">Gruppen zeigen</button>
+    <span class="mut" id="grpTxt">Tipp: Erkennst du, was bei jedem neuen Quadrat dazukommt?</span>
+   </div>
+  </div>
+  <div class="panel">
+   <h3 style="font-size:22px">Tabelle</h3>
+   <table id="mt" style="margin-top:8px"><thead><tr><th>Quadrate</th><th>Hölzer</th></tr></thead><tbody></tbody></table>
+   <div class="ctl"><button id="rule" type="button" class="main">Regel aufdecken</button></div>
+   <div class="q">
+    <b>Aufgabe:</b> Wie viele Hölzer braucht es für <b>100</b> Quadrate?
+    <div class="ctl" style="margin-top:6px"><input id="q100" type="number" inputmode="numeric" aria-label="Antwort 100 Quadrate"><button id="c100" type="button">Prüfen</button></div>
+    <p class="fb" id="f100" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tm{display:grid;gap:16px}
+@media(min-width:960px){.tm{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stage{margin-top:14px;padding:22px 12px 10px;border-radius:12px;background:color-mix(in srgb,var(--v) 6%,var(--bg));border:1px solid var(--line);min-height:190px;display:flex;align-items:center;justify-content:center}
+.term{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:.2em .3em;font-size:clamp(28px,4.4vw,46px);font-weight:800;font-variant-numeric:tabular-nums}
+.op{padding-bottom:.32em;white-space:pre}
+.slot{display:inline-flex;align-items:flex-end;justify-content:center}
+.box{width:clamp(110px,17vw,160px);height:auto;overflow:visible;display:block}
+.box text{stroke:none;font-size:30px;font-weight:800}
+[hidden]{display:none!important}
+.alt{display:none;padding-bottom:.32em;color:var(--c)}
+.nobox .box{display:none}
+.nobox .alt{display:inline;animation:pop .35s ease-out both}
+.box .card{transition:transform .5s cubic-bezier(.3,1.35,.5,1);transform:translateY(38px)}
+.box.open .card{transform:none}
+.box .fl{transition:transform .45s ease;transform-box:view-box}
+.box .f1{transform-origin:16px 46px}
+.box .f2{transform-origin:94px 46px}
+.box.open .f1{transform:rotate(-140deg)}
+.box.open .f2{transform:rotate(140deg)}
+.res .qm{color:var(--mut)}
+.steps{text-align:center;min-height:1.6em;margin:10px 0 0;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.tiles b{width:2.6em;color:var(--c);font-size:20px}
+.tiles button{min-width:44px;padding:0;font-weight:700;font-variant-numeric:tabular-nums}
+.tiles button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--card)}
+.rz{margin-top:16px;padding:14px;border-radius:12px;border:2px dashed var(--line)}
+.wt td input{width:5em}
+</style>
+<section class="band" id="maschine" style="padding-top:0;--y:light-dark(#c25e00,#ffb35a)">
+ <div class="wrap tm">
+  <div class="panel">
+   <h2>2 Die Term-Maschine</h2>
+   <p class="mut" style="margin:6px 0 0">Eine Variable ist wie eine Schachtel, in der eine Zahl liegt. Steht derselbe Buchstabe mehrmals im Term, liegt in allen diesen Schachteln <b>dieselbe</b> Zahl.</p>
+   <div class="chips" id="terms"></div>
+   <div class="stage"><div class="term" id="term"></div></div>
+   <p class="steps" id="steps" aria-live="polite"></p>
+   <div class="tog">
+    <button type="button" id="tBox" aria-pressed="true">Schachteln zeigen</button>
+    <button type="button" id="tOpen" aria-pressed="false">Deckel offen</button>
+    <button type="button" id="tCalc" class="main">Ausrechnen</button>
+   </div>
+   <div id="tiles"></div>
+   <div class="rz">
+    <div class="tog" style="margin:0"><button type="button" id="rzB">Rätsel starten</button><span class="mut">Die Maschine zeigt nur das Ergebnis. Welche Zahl liegt in der Schachtel?</span></div>
+    <div class="tog" id="rzIn" hidden><b style="color:var(--v);font-size:20px">x =</b><input type="number" id="rzG" inputmode="numeric" aria-label="Vermutung für x"><button type="button" id="rzC" class="main">Prüfen</button></div>
+    <p class="fb" id="rzF" aria-live="polite"></p>
+   </div>
+  </div>
+  <div class="panel">
+   <h3 style="font-size:22px">Wertetabelle ausfüllen</h3>
+   <p class="mut" style="margin:6px 0 0">Berechne den Wert des Terms <b id="wtT"></b><span id="wtY"></span> für jedes x.</p>
+   <table class="wt" style="margin-top:8px"><thead><tr><th>x</th><th>Wert</th><th></th></tr></thead><tbody id="wt"></tbody></table>
+   <div class="ctl"><button type="button" class="main" id="wtC">Prüfen</button><button type="button" id="wtR">Leeren</button></div>
+   <p class="fb" id="wtF" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<style>
+.mk{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mk .panel{border-top:6px solid var(--v)}
+.mk h3{font-size:20px;margin-bottom:8px}
+.mk p{margin:0}
+.ex{font-size:20px;font-weight:700;margin-top:10px!important;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" id="merke" style="padding-top:0">
+ <div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:14px">3 Merke</h2>
+  <div class="mk">
+   <div class="panel"><h3>Platzhalter</h3><p>Eine Variable (meist ein Buchstabe wie x, n, a) steht für eine Zahl, die man einsetzen kann.</p><p class="ex">n Quadrate → 3 · n + 1 Hölzer</p></div>
+   <div class="panel"><h3>Gleicher Buchstabe, gleiche Zahl</h3><p>Kommt x mehrmals vor, setzt man überall dieselbe Zahl ein. Verschiedene Buchstaben dürfen verschiedene Zahlen sein.</p><p class="ex">x · x mit x = 5 → 5 · 5 = 25</p></div>
+   <div class="panel"><h3>Malpunkt weglassen</h3><p>Zwischen Zahl und Variable darf man den Malpunkt weglassen.</p><p class="ex">3 · x = 3x</p></div>
+   <div class="panel"><h3>Zusammenfassen</h3><p>Gleiche Variablen kann man zusammenzählen.</p><p class="ex">x + x + x = 3x</p></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>n.toLocaleString('de-CH');
+
+/* ---------- 1 Streichholzmuster ---------- */
+const S={n:3,prev:3,groups:false,rule:false};
+const hz=n=>3*n+1;
+function match(x1,y1,x2,y2,col,cls){
+ const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,g=5;
+ const a=[x1+ux*g,y1+uy*g],b=[x2-ux*g,y2-uy*g];
+ return `<g class="${cls}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="7" stroke-linecap="round"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="var(--head)"/></g>`;
+}
+function drawM(){
+ const s=$('m'),W=s.clientWidth,H=s.clientHeight,n=S.n;
+ const a=Math.min(100,(W-40)/Math.max(n,4),H-90), x0=(W-n*a)/2, y0=(H-a)/2-14;
+ let g='';
+ const wood='var(--wood)';
+ const first=S.groups?'var(--v)':wood;
+ g+=match(x0,y0+a,x0,y0,first,'');
+ for(let i=0;i<n;i++){
+  const x=x0+i*a, cls=i>=S.prev?'new':'';
+  const col=S.groups&&i%2?'color-mix(in srgb,var(--wood) 55%,var(--ink))':wood;
+  g+=match(x,y0,x+a,y0,col,cls)+match(x,y0+a,x+a,y0+a,col,cls)+match(x+a,y0+a,x+a,y0,col,cls);
+  if(S.groups)g+=`<text x="${x+a/2+4}" y="${y0+a+34}" text-anchor="middle" fill="var(--ink)" font-weight="700">+3</text>`;
+ }
+ if(S.groups)g+=`<text x="${x0-12}" y="${y0+a/2+5}" text-anchor="end" fill="var(--v)" font-weight="800">1</text>`;
+ s.innerHTML=g;
+}
+function tableM(){
+ const rows=[1,2,3,4,5,6].map(k=>`<tr class="${k===S.n?'on':''}"><td>${k}</td><td>${hz(k)}</td></tr>`).join('');
+ const gen=`<tr class="gen"><td>n</td><td class="${S.rule?'':'blur'}">3 · n + 1</td></tr>`;
+ $('mt').tBodies[0].innerHTML=rows+(S.n>6?`<tr class="on"><td>${S.n}</td><td>${hz(S.n)}</td></tr>`:'')+gen;
+}
+function renderM(){
+ $('nOut').textContent=S.n;$('hOut').textContent=hz(S.n);
+ drawM();tableM();S.prev=S.n;
+ $('grpTxt').innerHTML=S.groups?`1 Startholz + ${S.n} × 3 Hölzer = 1 + 3 · ${S.n} = <b>${hz(S.n)}</b>`:'Tipp: Erkennst du, was bei jedem neuen Quadrat dazukommt?';
+}
+$('n').addEventListener('input',e=>{S.n=+e.target.value;if(S.n<S.prev)S.prev=S.n;renderM();});
+$('grp').addEventListener('click',e=>{S.groups=!S.groups;e.currentTarget.setAttribute('aria-pressed',S.groups);S.prev=S.n;renderM();});
+$('rule').addEventListener('click',e=>{S.rule=!S.rule;e.currentTarget.textContent=S.rule?'Regel verdecken':'Regel aufdecken';tableM();});
+$('c100').addEventListener('click',()=>{
+ const v=+$('q100').value,f=$('f100'),ok=v===301;
+ $('q100').className=ok?'ok':'bad';
+ f.className='fb '+(ok?'ok':'bad');
+ f.textContent=ok?'Richtig! 3 · 100 + 1 = 301 Hölzer.':($('q100').value===''?'Gib zuerst eine Zahl ein.':v===300?'Fast! Denk an das erste Holz ganz links.':v===400?'Jedes neue Quadrat braucht nur 3 neue Hölzer, nicht 4.':'Noch nicht. Schau dir die Gruppen an.');
+});
+new ResizeObserver(()=>drawM()).observe($('m'));
+
+/* ---------- 2 Term-Maschine ---------- */
+const last=a=>a[a.length-1];
+const terms=[
+ {t:'x + 5',p:['x',' + 5'],s:x=>[`${x} + 5`,x+5]},
+ {t:'2 · x',p:['2 · ','x'],s:x=>[`2 · ${x}`,2*x]},
+ {t:'3 · x + 1',p:['3 · ','x',' + 1'],s:x=>[`3 · ${x} + 1`,`${3*x} + 1`,3*x+1]},
+ {t:'x · x',p:['x',' · ','x'],s:x=>[`${x} · ${x}`,x*x]},
+ {t:'x + x + x',p:['x',' + ','x',' + ','x'],s:x=>[`${x} + ${x} + ${x}`,3*x]},
+ {t:'2 · (x + 1)',p:['2 · (','x',' + 1)'],s:x=>[`2 · (${x} + 1)`,`2 · ${x+1}`,2*(x+1)]},
+ {t:'x + y',p:['x',' + ','y'],s:(x,y)=>[`${x} + ${y}`,x+y]},
+ {t:'2 · x + y',p:['2 · ','x',' + ','y'],s:(x,y)=>[`2 · ${x} + ${y}`,`${2*x} + ${y}`,2*x+y]}
+];
+terms.forEach(o=>o.v=[...new Set(o.p.filter(q=>q==='x'||q==='y'))]);
+const VC={x:'var(--v)',y:'var(--y)'};
+const T={i:2,x:4,y:2,box:true,open:false,shown:false,rz:null};
+const val=v=>v==='x'?(T.rz?T.rz.x:T.x):T.y;
+const box=v=>`<svg class="box" viewBox="-30 0 160 122" aria-hidden="true">
+<polygon points="10,52 22,40 100,40 88,52" fill="#4a2f17"/>
+<g class="card"><rect x="27" y="10" width="50" height="62" rx="6" fill="#fffdf7" stroke="#b9a98f" stroke-width="1.5"/><text class="num" x="52" y="44" text-anchor="middle" font-size="30" font-weight="800" fill="#14213d"></text></g>
+<rect x="10" y="52" width="78" height="62" fill="#c8894a" stroke="#7a4d22" stroke-width="2"/>
+<line x1="12" y1="60" x2="86" y2="60" stroke="#b07438" stroke-width="2"/>
+<polygon points="88,52 100,40 100,102 88,114" fill="#a66b33" stroke="#7a4d22" stroke-width="2" stroke-linejoin="round"/>
+<rect x="29" y="68" width="40" height="38" rx="7" fill="#fffdf7" stroke="${VC[v]}" stroke-width="3"/>
+<text x="49" y="97" text-anchor="middle" font-size="30" font-weight="800" fill="${VC[v]}">${v}</text>
+<g class="fl f1"><polygon points="10,52 22,40 61,40 49,52" fill="#dca468" stroke="#7a4d22" stroke-width="2" stroke-linejoin="round"/></g>
+<g class="fl f2"><polygon points="49,52 61,40 100,40 88,52" fill="#d39a5c" stroke="#7a4d22" stroke-width="2" stroke-linejoin="round"/></g>
+</svg>`;
+$('terms').innerHTML=terms.map((o,i)=>`<button type="button" data-i="${i}">${o.t}</button>`).join('');
+function buildTerm(){
+ const o=terms[T.i];
+ $('term').innerHTML=o.p.map(q=>(q==='x'||q==='y')?`<span class="slot" style="--c:${VC[q]}" data-v="${q}">${box(q)}<span class="alt"></span></span>`:`<span class="op">${q.trim()}</span>`).join('')+`<span class="op">=</span><span class="op res" id="rv"></span>`;
+ $('tiles').innerHTML=o.v.map(v=>`<div class="tiles" style="--c:${VC[v]}"><b>${v} =</b>${Array.from({length:11},(_,k)=>`<button type="button" data-v="${v}" data-n="${k}">${k}</button>`).join('')}</div>`).join('');
+ document.querySelectorAll('#terms [data-i]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===T.i));
+}
+function update(){
+ const o=terms[T.i];
+ document.querySelectorAll('#term .slot').forEach(sl=>{
+  const v=sl.dataset.v;
+  sl.classList.toggle('nobox',!T.box);
+  sl.querySelector('.box').classList.toggle('open',T.open);
+  sl.querySelector('.num').textContent=val(v);
+  sl.querySelector('.alt').textContent=T.open?val(v):v;
+ });
+ const st=o.s(val('x'),T.y);
+ $('rv').innerHTML=T.shown?fmt(last(st)):'<span class="qm">?</span>';
+ $('steps').textContent=T.rz?'Welche Zahl liegt in der Schachtel?':T.shown?st.join(' = '):'Welche Zahl kommt heraus? Erst überlegen, dann «Ausrechnen» drücken.';
+ $('tBox').setAttribute('aria-pressed',T.box);
+ $('tOpen').setAttribute('aria-pressed',T.open);
+ $('tCalc').textContent=T.shown?'Ergebnis verdecken':'Ausrechnen';
+ $('tCalc').hidden=!!T.rz;$('tiles').hidden=!!T.rz;$('rzIn').hidden=!T.rz;
+ $('rzB').textContent=T.rz?'Rätsel beenden':'Rätsel starten';
+ document.querySelectorAll('#tiles [data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===val(b.dataset.v)));
+}
+function drop(v){
+ if(reduce||!T.box)return;
+ document.querySelectorAll(`#term .slot[data-v="${v}"] .box`).forEach((b,i)=>{
+  b.classList.add('open');
+  b.querySelector('.card').animate([{transform:'translateY(-70px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:450,delay:150+i*120,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'backwards'});
+  setTimeout(()=>{if(!T.open)b.classList.remove('open');},1150+i*120);
+ });
+}
+function renderWT(){
+ const o=terms[T.i];
+ $('wtT').textContent=o.t;
+ $('wtY').textContent=o.v.includes('y')?` (mit y = ${T.y})`:'';
+ $('wt').innerHTML=[0,1,2,3,5,10].map(x=>`<tr><td>${x}</td><td><input type="number" inputmode="numeric" data-x="${x}" aria-label="Wert für x = ${x}"></td><td id="m${x}" style="width:2em"></td></tr>`).join('');
+ $('wtF').textContent='';$('wtF').className='fb';
+}
+$('terms').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;T.i=+b.dataset.i;T.rz=null;T.shown=false;$('rzF').textContent='';buildTerm();update();renderWT();});
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const v=b.dataset.v;T[v]=+b.dataset.n;T.shown=false;update();drop(v);if(v==='y')renderWT();});
+$('tBox').addEventListener('click',()=>{T.box=!T.box;update();});
+$('tOpen').addEventListener('click',()=>{T.open=!T.open;update();});
+$('tCalc').addEventListener('click',()=>{T.shown=!T.shown;update();});
+$('rzB').addEventListener('click',()=>{
+ if(T.rz){T.rz=null;T.shown=false;}
+ else{
+  if(terms[T.i].v.includes('y')){T.i=2;buildTerm();renderWT();}
+  let r;do r=1+Math.floor(Math.random()*10);while(r===T.x);
+  T.rz={x:r};T.open=false;T.box=true;T.shown=true;$('rzG').value='';$('rzG').className='';
+ }
+ $('rzF').textContent='';update();
+});
+function checkRz(){
+ const g=$('rzG').value,f=$('rzF'),o=terms[T.i];
+ if(!T.rz)return;
+ if(g===''){f.className='fb bad';f.textContent='Gib zuerst eine Zahl ein.';return;}
+ if(+g===T.rz.x){T.x=T.rz.x;T.rz=null;T.open=true;f.className='fb ok';f.textContent=`Richtig! In der Schachtel liegt ${T.x}.`;update();return;}
+ $('rzG').className='bad';f.className='fb bad';
+ f.textContent=`Mit x = ${g} käme ${fmt(last(o.s(+g,T.y)))} heraus, nicht ${fmt(last(o.s(T.rz.x,T.y)))}. Versuch es nochmal.`;
+}
+$('rzC').addEventListener('click',checkRz);
+$('rzG').addEventListener('keydown',e=>{if(e.key==='Enter')checkRz();});
+$('wtC').addEventListener('click',()=>{
+ let r=0,tot=0,empty=0;const o=terms[T.i];
+ document.querySelectorAll('#wt input').forEach(inp=>{
+  const x=+inp.dataset.x,m=$('m'+x);tot++;
+  if(inp.value===''){inp.className='';m.textContent='';empty++;return;}
+  const ok=+inp.value===last(o.s(x,T.y));inp.className=ok?'ok':'bad';m.textContent=ok?'✓':'✗';m.style.color=ok?'var(--ok)':'var(--bad)';if(ok)r++;
+ });
+ const fb=$('wtF');
+ fb.className='fb '+(r===tot?'ok':'bad');
+ fb.textContent=r===tot?'Alles richtig! Probiere einen anderen Term.':`${r} von ${tot} richtig`+(empty?` (${empty} leer)`:'')+'. Tipp: Lege die Zahl in die Schachtel und rechne nach.';
+});
+$('wtR').addEventListener('click',renderWT);
+
+renderM();buildTerm();update();renderWT();
+}
+</script>
+</body>
+</html>

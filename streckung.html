@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Streckung k, k², k³</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday learning, klar und ruhig für die Wandtafel
+   IDEA ein Blatt Karopapier aus dem Matheheft, mit Füller und Leuchtstift
+   PICTURE drei Live-Zeichnungen: Strecke, Quadrat, Würfel – Original gestrichelt, Bild mit Einheitsraster
+   COLOUR Papier weiss mit Karo, Tinte dunkelblau; Länge blau, Fläche rot, Volumen orange
+   TYPE Lexend 800 + Lexend
+   LAYOUT Titel + Regler oben, drei Zeichnungen in einer Reihe; Handy: Titel, Regler (sticky), Zeichnungen gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfe,#0f1626);--grid:light-dark(#dde8f4,#1a2640);--ink:light-dark(#14213d,#e8edf8);--mut:light-dark(#566380,#a1aec8);--card:light-dark(#ffffff,#152039);--line:light-dark(#c9d6e6,#2a3a5c);--c1:light-dark(#2350d8,#86a2ff);--c2:light-dark(#d4245a,#ff7aa0);--c3:light-dark(#d98200,#ffbe45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0;font-weight:800}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;gap:24px;align-items:end}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+h1{font-size:clamp(32px,4.6vw,50px)}
+.lead{margin:12px 0 0;max-width:34em;color:var(--mut)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rules span{padding:6px 12px;border-radius:999px;font-weight:500;white-space:nowrap;background:color-mix(in srgb,var(--k) 12%,var(--card));color:var(--k);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.ctl{padding:18px 20px;display:grid;gap:14px;position:sticky;top:0;z-index:5}
+@media(min-width:900px){.ctl{position:static}}
+.krow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.kval{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:4.6ch}
+.kval small{font-size:.45em;color:var(--mut);font-weight:500}
+input[type=range]{flex:1 1 200px;appearance:none;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--card);border:4px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btns button{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.btns button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btns .play{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:700}
+.arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut)}
+.arow b{color:var(--ink);white-space:nowrap}
+.sep{flex:1}
+</style>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Streckung: Länge, Fläche, Volumen</h1>
+   <p class="lead">Wird eine Figur mit dem Streckfaktor k gestreckt, wachsen Längen, Flächen und Volumen ganz unterschiedlich schnell. Schiebe den Regler und zähle die Originalteile.</p>
+   <div class="rules">
+    <span style="--k:var(--c1)">Seitenlänge · k</span>
+    <span style="--k:var(--c2)">Fläche · k²</span>
+    <span style="--k:var(--c3)">Volumen · k³</span>
+   </div>
+  </div>
+  <div class="panel ctl" aria-label="Steuerung">
+   <div class="krow">
+    <div class="kval" aria-live="polite"><small>k =</small> <span id="kOut">3</span></div>
+    <input id="k" type="range" min="0.5" max="4" step="0.1" value="3" aria-label="Streckfaktor k">
+   </div>
+   <div class="btns">
+    <button class="play" id="play" type="button">▶ Strecken abspielen</button>
+    <span class="sep"></span>
+    <span style="color:var(--mut)">k:</span>
+    <div class="btns" id="presets"></div>
+   </div>
+   <div class="arow">
+    <span>Ausgangsseite a =</span>
+    <div class="btns" id="aBtns"></div>
+    <span class="sep"></span>
+    <button type="button" id="hide" aria-pressed="false" class="btns" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)">Resultate verdecken</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.figs{display:grid;gap:16px}
+@media(min-width:860px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--k)}
+.card h2{font-size:22px;color:var(--k)}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:500 14px Lexend,system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.f{font-size:17px;font-weight:500;margin:0}
+.calc{margin:0;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.5}
+.calc b{color:var(--k);font-size:20px;white-space:nowrap}
+.calc span{white-space:nowrap}
+.note{margin:0;color:var(--mut);font-size:15px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:14px}
+.legend i{display:inline-block;width:28px;height:0;border-top:2px dashed var(--ink);vertical-align:middle;margin-right:6px}
+.legend em{display:inline-block;width:14px;height:14px;background:var(--ink);opacity:.8;vertical-align:-2px;margin-right:6px;border-radius:2px;font-style:normal}
+body.hid .res{filter:blur(7px);user-select:none}
+.res{transition:filter .25s}
+</style>
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="figs">
+   <section class="panel card" style="--k:var(--c1)">
+    <h2>Seitenlänge</h2>
+    <div class="fig"><svg id="s1" role="img" aria-label="Strecke und gestreckte Strecke"></svg></div>
+    <p class="f">a' = a · k</p>
+    <p class="calc res" id="r1"></p>
+    <p class="note res" id="n1"></p>
+   </section>
+   <section class="panel card" style="--k:var(--c2)">
+    <h2>Fläche</h2>
+    <div class="fig"><svg id="s2" role="img" aria-label="Quadrat und gestrecktes Quadrat"></svg></div>
+    <p class="f">A' = A · k²</p>
+    <p class="calc res" id="r2"></p>
+    <p class="note res" id="n2"></p>
+   </section>
+   <section class="panel card" style="--k:var(--c3)">
+    <h2>Volumen</h2>
+    <div class="fig"><svg id="s3" role="img" aria-label="Würfel und gestreckter Würfel"></svg></div>
+    <p class="f">V' = V · k³</p>
+    <p class="calc res" id="r3"></p>
+    <p class="note res" id="n3"></p>
+   </section>
+  </div>
+  <div class="legend"><span><i></i>Original (gestrichelt)</span><span><em></em>ein Originalteil</span><span>Z = Streckzentrum</span><span>Rasterlinien = Grösse des Originals</span></div>
+ </div>
+</main>
+
+<style>
+.cmp{display:grid;gap:16px}
+@media(min-width:860px){.cmp{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.cmp .panel{padding:20px}
+.cmp h2{font-size:26px;margin-bottom:6px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 12px;align-items:center;margin-top:16px}
+.bars .lb{font-weight:700;white-space:nowrap}
+.bars .tr{height:30px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bars .bar{height:100%;border-radius:6px;background:var(--k);transition:width .15s}
+.bars .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:4ch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;color:var(--mut)}
+th:first-child,td:first-child{text-align:left}
+tr.on td{background:color-mix(in srgb,var(--c1) 14%,var(--card));font-weight:700}
+.p{margin:0;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap cmp">
+  <div class="panel">
+   <h2 id="cmpT">Das Volumen wächst am schnellsten</h2>
+   <p class="p">Um welchen Faktor wird jede Grösse multipliziert? Die Balken sind im gleichen Massstab.</p>
+   <div class="bars res" id="bars"></div>
+   <h2 style="font-size:20px;margin-top:26px">Warum k² und k³?</h2>
+   <p style="margin:6px 0 0">Eine Strecke hat <b>eine</b> Richtung, die gestreckt wird: · k.<br>
+   Eine Fläche hat <b>zwei</b> Richtungen (Länge und Breite): · k · k = · k².<br>
+   Ein Körper hat <b>drei</b> Richtungen (Länge, Breite, Höhe): · k · k · k = · k³.</p>
+  </div>
+  <div class="panel">
+   <h2>Faktoren im Überblick</h2>
+   <p class="p">Die aktuelle Zeile ist markiert.</p>
+   <div style="overflow-x:auto"><table id="tab"><thead><tr><th>k</th><th>Länge · k</th><th>Fläche · k²</th><th>Volumen · k³</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KMAX=4, NS='http://www.w3.org/2000/svg';
+const st={k:3,a:2};
+const fmt=n=>(Math.round(n*1000)/1000).toLocaleString('de-CH',{maximumFractionDigits:3});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const presets=[0.5,1,2,3,4];
+$('presets').innerHTML=presets.map(v=>`<button type="button" data-k="${v}">${v===0.5?'½':v}</button>`).join('');
+const aList=[1,2,3,5];
+$('aBtns').innerHTML=aList.map(v=>`<button type="button" data-a="${v}">${v} cm</button>`).join('');
+
+const T=(x,y,s,c,anchor='middle',w=500)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-weight="${w}">${s}</text>`;
+
+function drawLine(){
+ const s=$('s1'),W=s.clientWidth,H=s.clientHeight,p=26;
+ const u=(W-2*p)/KMAX, k=st.k, L=k*u, x0=p;
+ const y1=H*.32, y2=H*.66;
+ let g='';
+ g+=`<line x1="${x0}" y1="${y1}" x2="${x0+u}" y2="${y1}" stroke="var(--ink)" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>`;
+ g+=`<circle cx="${x0}" cy="${y1}" r="4" fill="var(--ink)"/><circle cx="${x0+u}" cy="${y1}" r="4" fill="var(--ink)"/>`;
+ g+=T(x0+u/2,y1-14,`a = ${fmt(st.a)} cm`,'var(--ink)');
+ g+=`<line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y2}" stroke="var(--mut)" stroke-dasharray="2 4"/>`;
+ g+=`<rect x="${x0}" y="${y2-9}" width="${L}" height="18" rx="3" fill="var(--c1)" fill-opacity=".18"/>`;
+ g+=`<line x1="${x0}" y1="${y2}" x2="${x0+L}" y2="${y2}" stroke="var(--c1)" stroke-width="6" stroke-linecap="round"/>`;
+ g+=`<rect x="${x0}" y="${y2-9}" width="${Math.min(u,L)}" height="18" rx="3" fill="var(--ink)" fill-opacity=".8"/>`;
+ for(let t=u;t<L-0.5;t+=u)g+=`<line x1="${x0+t}" y1="${y2-14}" x2="${x0+t}" y2="${y2+14}" stroke="var(--c1)" stroke-width="2"/>`;
+ g+=`<circle cx="${x0+L}" cy="${y2}" r="5" fill="var(--c1)"/>`;
+ g+=T(x0+Math.max(L,u*1.4)/2,y2+36,`a' = ${fmt(st.a*k)} cm`,'var(--c1)','middle',700);
+ g+=`<circle cx="${x0}" cy="${y2}" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+T(x0,y2-18,'Z','var(--ink)','middle',700);
+ s.innerHTML=g;
+}
+
+function drawSquare(){
+ const s=$('s2'),W=s.clientWidth,H=s.clientHeight,p=30;
+ const u=Math.min(W-2*p,H-2*p-14)/KMAX, k=st.k, S=k*u;
+ const x0=Math.max(p,(W-KMAX*u)/2), yb=H-p-14;
+ let g=`<rect x="${x0}" y="${yb-S}" width="${S}" height="${S}" fill="var(--c2)" fill-opacity=".2" stroke="var(--c2)" stroke-width="3"/>`;
+ for(let t=u;t<S-0.5;t+=u){g+=`<line x1="${x0+t}" y1="${yb}" x2="${x0+t}" y2="${yb-S}" stroke="var(--c2)" stroke-opacity=".55"/><line x1="${x0}" y1="${yb-t}" x2="${x0+S}" y2="${yb-t}" stroke="var(--c2)" stroke-opacity=".55"/>`;}
+ const m=Math.min(u,S);
+ g+=`<rect x="${x0}" y="${yb-m}" width="${m}" height="${m}" fill="var(--ink)" fill-opacity=".8"/>`;
+ g+=`<rect x="${x0}" y="${yb-u}" width="${u}" height="${u}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ g+=T(x0+Math.max(S,u)/2,yb+24,`a' = ${fmt(st.a*k)} cm`,'var(--c2)','middle',700);
+ g+=`<circle cx="${x0}" cy="${yb}" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+T(x0-12,yb+4,'Z','var(--ink)','end',700);
+ if(S>u*1.6)g+=T(x0+S-8,yb-S+22,`A' = ${fmt(st.a*st.a*k*k)} cm²`,'var(--c2)','end',700);
+ s.innerHTML=g;
+}
+
+function drawCube(){
+ const s=$('s3'),W=s.clientWidth,H=s.clientHeight,p=22,c=Math.cos(Math.PI/6);
+ const u=Math.min((W-2*p)/(2*c*KMAX),(H-2*p-20)/(2*KMAX)), k=st.k, S=k*u;
+ const cx=W/2, by=H-p-20;
+ const P=(x,y,z)=>`${(cx+(x-y)*c).toFixed(1)},${(by-(x+y)*.5-z).toFixed(1)}`;
+ const poly=(pts,f,o)=>`<polygon points="${pts.map(q=>P(...q)).join(' ')}" fill="${f}" fill-opacity="${o}" stroke="var(--c3)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const ln=(a,b,col='var(--c3)',op=.6)=>`<line x1="${P(...a).split(',')[0]}" y1="${P(...a).split(',')[1]}" x2="${P(...b).split(',')[0]}" y2="${P(...b).split(',')[1]}" stroke="${col}" stroke-opacity="${op}"/>`;
+ let g='';
+ g+=poly([[0,0,0],[0,S,0],[0,S,S],[0,0,S]],'var(--c3)',.45);
+ g+=poly([[0,0,0],[S,0,0],[S,0,S],[0,0,S]],'var(--c3)',.7);
+ g+=poly([[0,0,S],[S,0,S],[S,S,S],[0,S,S]],'var(--c3)',.22);
+ for(let t=u;t<S-0.5;t+=u){
+  g+=ln([0,t,0],[0,t,S])+ln([0,0,t],[0,S,t])+ln([t,0,0],[t,0,S])+ln([0,0,t],[S,0,t])+ln([t,0,S],[t,S,S])+ln([0,t,S],[S,t,S]);
+ }
+ const m=Math.min(u,S);
+ g+=`<polygon points="${[[0,0,0],[0,m,0],[0,m,m],[0,0,m]].map(q=>P(...q)).join(' ')}" fill="var(--ink)" fill-opacity=".62"/>`;
+ g+=`<polygon points="${[[0,0,0],[m,0,0],[m,0,m],[0,0,m]].map(q=>P(...q)).join(' ')}" fill="var(--ink)" fill-opacity=".85"/>`;
+ if(k<=1)g+=`<polygon points="${[[0,0,m],[m,0,m],[m,m,m],[0,m,m]].map(q=>P(...q)).join(' ')}" fill="var(--ink)" fill-opacity=".4"/>`;
+ const d='stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 5" fill="none" stroke-linejoin="round"';
+ g+=`<polygon points="${[[0,0,0],[u,0,0],[u,0,u],[u,u,u],[0,u,u],[0,u,0]].map(q=>P(...q)).join(' ')}" ${d}/>`;
+ g+=`<polyline points="${[[u,0,u],[0,0,u],[0,u,u]].map(q=>P(...q)).join(' ')}" ${d}/><polyline points="${[[0,0,0],[0,0,u]].map(q=>P(...q)).join(' ')}" ${d}/>`;
+ const e=P(Math.max(S,u)/2,0,0).split(',');
+ g+=T(+e[0]+14,+e[1]+26,`a' = ${fmt(st.a*k)} cm`,'var(--c3)','start',700);
+ const z=P(0,0,0).split(',');
+ g+=`<circle cx="${z[0]}" cy="${z[1]}" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+T(+z[0]-12,+z[1]+16,'Z','var(--ink)','end',700);
+ s.innerHTML=g;
+}
+
+function text(){
+ const {k,a}=st, A=a*a, V=a*a*a, k2=k*k, k3=k*k*k;
+ $('kOut').textContent=fmt(k);
+ $('r1').innerHTML=`<span>${fmt(a)} cm · ${fmt(k)}</span> = <b>${fmt(a*k)} cm</b>`;
+ $('r2').innerHTML=`<span>${fmt(A)} cm² · ${fmt(k)}²</span> = <span>${fmt(A)} cm² · ${fmt(k2)}</span> = <b>${fmt(A*k2)} cm²</b>`;
+ $('r3').innerHTML=`<span>${fmt(V)} cm³ · ${fmt(k)}³</span> = <span>${fmt(V)} cm³ · ${fmt(k3)}</span> = <b>${fmt(V*k3)} cm³</b>`;
+ const n=(x,w1,wn)=>k>=1?`${fmt(x)} ${x===1?w1:wn} passen ins Bild.`:`Das Bild ist nur ${fmt(x)} so gross wie das Original.`;
+ $('n1').textContent=n(k,'Originalstrecke','Originalstrecken');
+ $('n2').textContent=n(k2,'Originalquadrat','Originalquadrate');
+ $('n3').textContent=n(k3,'Originalwürfel','Originalwürfel');
+ const vals=[['k',k,'var(--c1)'],['k²',k2,'var(--c2)'],['k³',k3,'var(--c3)']], mx=Math.max(k,k2,k3);
+ $('bars').innerHTML=vals.map(([l,v,c])=>`<span class="lb" style="color:${c}">${l}</span><div class="tr"><div class="bar" style="--k:${c};width:${(v/mx*100).toFixed(1)}%"></div></div><span class="v">${fmt(v)}</span>`).join('');
+ $('cmpT').textContent=k>1?'Das Volumen wächst am schnellsten':k<1?'Bei k < 1 schrumpft das Volumen am stärksten':'Bei k = 1 bleibt alles gleich';
+ const rows=[0.5,1,1.5,2,3,4,5,10];
+ $('tab').tBodies[0].innerHTML=rows.map(r=>`<tr class="${Math.abs(r-k)<1e-9?'on':''}"><td>${fmt(r)}</td><td>${fmt(r)}</td><td>${fmt(r*r)}</td><td>${fmt(r**3)}</td></tr>`).join('');
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));
+ document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===a));
+}
+
+function render(){drawLine();drawSquare();drawCube();text();}
+function setK(v){st.k=Math.round(v*10)/10;$('k').value=st.k;render();}
+
+let raf=0;
+function play(){
+ cancelAnimationFrame(raf);
+ const target=st.k>1.05?st.k:3;
+ if(reduce){setK(target);return;}
+ const t0=performance.now(),dur=900+700*(target-1);
+ const step=now=>{
+  const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  st.k=1+(target-1)*e;$('k').value=st.k;render();
+  if(t<1)raf=requestAnimationFrame(step);else setK(target);
+ };
+ st.k=1;render();raf=requestAnimationFrame(step);
+}
+
+$('k').addEventListener('input',e=>{cancelAnimationFrame(raf);setK(+e.target.value);});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cancelAnimationFrame(raf);setK(+b.dataset.k);}});
+$('aBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){st.a=+b.dataset.a;render();}});
+$('play').addEventListener('click',play);
+$('hide').addEventListener('click',e=>{const on=document.body.classList.toggle('hid');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Resultate zeigen':'Resultate verdecken';});
+
+const ro=new ResizeObserver(()=>render());
+['s1','s2','s3'].forEach(id=>ro.observe($(id)));
+render();
+}
+</script>
+</body>
+</html>

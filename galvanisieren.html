@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Galvanisieren – Makro, Submikro, Symbolisch</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#1c2633;--muted:#5b6778;--accent:#c46a2b;--blue:#1f78c4;--line:#d8dee8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:16px 28px;background:#1d2a3a;color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:1.55rem}
+header p{margin:6px 0 0;color:#b9c6d6;font-size:.95rem;max-width:640px;line-height:1.4}
+.tri{width:210px;height:150px;flex:none}
+.tri .node{cursor:pointer}
+.tri .node rect,.tri .node circle{fill:#2b3b50;stroke:#8fa3bb;stroke-width:1.5;transition:.2s}
+.tri .node:hover rect,.tri .node:hover circle{fill:#3b5070}
+.tri .node.active rect,.tri .node.active circle{fill:var(--accent);stroke:#fff}
+.tri text{fill:#fff;font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid var(--line);background:#f6f8fb;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+button:hover{background:#e9eef5}
+button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;min-width:120px}
+.spacer{flex:1}
+label.sp{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.9rem}
+main{padding:20px 28px 10px;max-width:1500px;margin:0 auto}
+.level{background:var(--card);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px;margin-bottom:20px}
+.level h2{margin:0 0 2px;font-size:1.2rem}
+.level .q{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.level .body{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:22px;align-items:start}
+canvas{width:100%;aspect-ratio:900/500;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+aside{font-size:.95rem;line-height:1.5}
+aside h3{margin:.1em 0 .35em;font-size:1rem}
+aside ul{padding-left:1.15em;margin:.2em 0 .9em}
+aside li{margin:.15em 0}
+.eq{font-size:1.05rem;background:#f4f6fa;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:600}
+.cu{color:#b05a22}.ion{color:#1f6fb5}.el{color:#a07800}
+.legend{display:grid;grid-template-columns:22px 1fr;gap:6px 10px;align-items:center;margin:.3em 0 .9em}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+.tip{background:#fff7e8;border-left:4px solid #e3a33a;padding:8px 12px;border-radius:6px;font-size:.9rem}
+main.single .level[data-level]{display:none}
+main.single .level[data-level].show{display:block}
+main.all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:none}
+main.all .level{margin:0;padding:12px}
+main.all .level .body{grid-template-columns:1fr}
+main.all aside{display:none}
+main.all .link{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f4f6fa}
+th:nth-child(1){color:#7a4a1f}th:nth-child(2){color:#1f5f99}th:nth-child(3){color:#5a4a8f}
+@media(max-width:1100px){main.all{grid-template-columns:1fr}.level .body{grid-template-columns:1fr}}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:4px 20px 30px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Galvanisieren – Verkupfern eines Schlüssels</h1>
+    <p>Derselbe Vorgang auf drei Ebenen: Was sehen wir (Makro)? Was machen die Teilchen (Submikro)? Wie schreiben wir es auf (Symbolisch)?</p>
+  </div>
+  <svg class="tri" viewBox="0 0 210 150" aria-label="Chemie-Dreieck">
+    <polygon points="105,20 44,126 166,126" fill="none" stroke="#5f7590" stroke-width="2" stroke-dasharray="4 3"/>
+    <g class="node" data-mode="makro"><rect x="67" y="7" width="76" height="26" rx="13"/><text x="105" y="20.5">Makro</text></g>
+    <g class="node" data-mode="submikro"><rect x="4" y="113" width="80" height="26" rx="13"/><text x="44" y="126.5">Submikro</text></g>
+    <g class="node" data-mode="symbolisch"><rect x="124" y="113" width="84" height="26" rx="13"/><text x="166" y="126.5">Symbolisch</text></g>
+    <g class="node" data-mode="all"><circle cx="105" cy="88" r="17"/><text x="105" y="88.5">Alle</text></g>
+  </svg>
+</header>
+
+<div class="bar">
+  <div class="tabs">
+    <button data-mode="makro">Makroebene</button>
+    <button data-mode="submikro">Submikroebene</button>
+    <button data-mode="symbolisch">Symbolische Ebene</button>
+    <button data-mode="all">Alle drei</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="play" class="primary">⏸ Pause</button>
+  <button id="reset">↺ Neustart</button>
+  <label class="sp">Tempo
+    <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  </label>
+</div>
+
+<main id="stage" class="single">
+  <section class="level" data-level="makro">
+    <h2>Makroebene</h2>
+    <p class="q">Was kann man beobachten?</p>
+    <div class="body">
+      <canvas id="cv-makro"></canvas>
+      <aside>
+        <h3>Versuchsaufbau</h3>
+        <ul>
+          <li>Spannungsquelle mit Gleichstrom (ca. 3 V)</li>
+          <li><b>Anode (+):</b> Kupferplatte</li>
+          <li><b>Kathode (−):</b> der Gegenstand, hier ein Eisenschlüssel</li>
+          <li><b>Elektrolyt:</b> blaue Kupfer(II)-sulfat-Lösung</li>
+        </ul>
+        <h3>Beobachtungen</h3>
+        <ul>
+          <li>Der eingetauchte Teil des Schlüssels wird kupferrot.</li>
+          <li>Die Kupferplatte wird dünner, ihre Masse nimmt ab.</li>
+          <li>Die blaue Farbe der Lösung bleibt erhalten.</li>
+          <li>Ohne Strom passiert nichts.</li>
+        </ul>
+        <div class="tip">Makroebene = was man mit blossem Auge sehen, messen und beobachten kann.</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="level" data-level="submikro">
+    <h2>Submikroebene</h2>
+    <p class="q">Was passiert mit den Teilchen? (Teilchenmodell, stark vergrössert)</p>
+    <div class="body">
+      <canvas id="cv-submikro"></canvas>
+      <aside>
+        <h3>Teilchen</h3>
+        <div class="legend">
+          <span class="dot" style="background:#d98b55"></span><span>Cu-Atom (Kupfer, fest)</span>
+          <span class="dot" style="background:#3d93d8"></span><span>Cu²⁺-Ion (gelöst, macht die Lösung blau)</span>
+          <span class="dot" style="background:#9a80cf"></span><span>SO₄²⁻-Ion (Sulfat)</span>
+          <span class="dot" style="background:#ffd23f;width:12px;height:12px;margin-left:3px"></span><span>e⁻ Elektron</span>
+          <span class="dot" style="background:#a9b2bb"></span><span>Fe-Atom (Eisenschlüssel)</span>
+          <span class="dot" style="background:#f2b3ae;opacity:.7"></span><span>H₂O (Wasser)</span>
+        </div>
+        <h3>Vorgänge</h3>
+        <ul>
+          <li><b>Anode:</b> Ein Cu-Atom gibt 2 Elektronen ab und geht als Cu²⁺-Ion in Lösung.</li>
+          <li><b>Draht:</b> Die Spannungsquelle «pumpt» die Elektronen zur Kathode.</li>
+          <li><b>Lösung:</b> Cu²⁺-Ionen wandern zur negativen Kathode.</li>
+          <li><b>Kathode:</b> Ein Cu²⁺-Ion nimmt 2 Elektronen auf und wird zum Cu-Atom – Schicht um Schicht.</li>
+        </ul>
+        <div class="tip">Modell, nicht massstabsgetreu. In Wirklichkeit sind die Ionen von Wassermolekülen umhüllt (Hydrathülle).</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="level" data-level="symbolisch">
+    <h2>Symbolische Ebene</h2>
+    <p class="q">Wie beschreiben wir den Vorgang mit Formeln?</p>
+    <div class="body">
+      <canvas id="cv-symbolisch"></canvas>
+      <aside>
+        <h3>Anode (+) – Oxidation</h3>
+        <div class="eq"><span class="cu">Cu(s)</span> → <span class="ion">Cu²⁺(aq)</span> + <span class="el">2 e⁻</span></div>
+        <h3>Kathode (−) – Reduktion</h3>
+        <div class="eq"><span class="ion">Cu²⁺(aq)</span> + <span class="el">2 e⁻</span> → <span class="cu">Cu(s)</span></div>
+        <h3>Gesamt</h3>
+        <div class="eq"><span class="cu">Cu(s)</span><sub>Anode</sub> → <span class="cu">Cu(s)</span><sub>Schlüssel</sub></div>
+        <ul>
+          <li>Oxidation = Elektronenabgabe, Reduktion = Elektronenaufnahme → zusammen eine <b>Redoxreaktion</b>.</li>
+          <li>Galvanisieren ist eine <b>Elektrolyse</b>: Elektrische Energie erzwingt die Reaktion.</li>
+        </ul>
+        <div class="tip"><b>Merkhilfe:</b> <b>A</b>node – <b>O</b>xidation (beide Vokale), <b>K</b>athode – <b>R</b>eduktion (beide Konsonanten).</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="level link">
+    <h2>Verknüpfung der drei Ebenen</h2>
+    <p class="q">Jede Beobachtung lässt sich auf der Teilchenebene erklären und mit Formeln beschreiben.</p>
+    <table>
+      <tr><th>Makro – Beobachtung</th><th>Submikro – Erklärung</th><th>Symbolisch – Formel</th></tr>
+      <tr><td>Der Schlüssel wird kupferfarben.</td><td>Cu²⁺-Ionen nehmen an der Kathode 2 Elektronen auf und lagern sich als Cu-Atome an.</td><td>Cu²⁺(aq) + 2 e⁻ → Cu(s)</td></tr>
+      <tr><td>Die Kupferplatte wird dünner.</td><td>Cu-Atome geben 2 Elektronen ab und gehen als Cu²⁺-Ionen in Lösung.</td><td>Cu(s) → Cu²⁺(aq) + 2 e⁻</td></tr>
+      <tr><td>Die Lösung bleibt gleich blau.</td><td>Pro abgeschiedenem Ion kommt an der Anode ein neues Ion dazu – die Anzahl Cu²⁺ bleibt gleich.</td><td>Gesamt: Cu(s)<sub>Anode</sub> → Cu(s)<sub>Schlüssel</sub></td></tr>
+      <tr><td>Es fliesst Strom.</td><td>Im Draht fliessen Elektronen, in der Lösung wandern Ionen.</td><td>2 e⁻ pro Kupferteilchen</td></tr>
+    </table>
+  </section>
+</main>
+<footer>Hinweis für den Unterricht: Kupfer(II)-sulfat ist gesundheitsschädlich und umweltgefährdend – Schutzbrille und Handschuhe tragen, Reste nicht in den Ausguss.</footer>
+
+<script>
+"use strict";
+const W=900,H=500,TAU=Math.PI*2;
+const FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function font(ctx,size,weight=""){ctx.font=`${weight} ${size}px ${FONT}`;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function wrap(ctx,text,x,y,maxW,lh){const words=text.split(" ");let line="";for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);line=w;y+=lh;}else line=test;}if(line){ctx.fillText(line,x,y);y+=lh;}return y;}
+function txt(ctx,s,x,y,size,color,weight="",align="left"){font(ctx,size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(s,x,y);}
+function polyLen(P){let L=0;const segs=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);segs.push(l);L+=l;}return{segs,L};}
+function polyAt(P,f){const {segs,L}=polyLen(P);let s=clamp(f)*L;for(let i=0;i<segs.length;i++){if(s<=segs[i]||i===segs.length-1){const t=segs[i]?s/segs[i]:0;return[lerp(P[i][0],P[i+1][0],t),lerp(P[i][1],P[i+1][1],t)];}s-=segs[i];}return P[P.length-1];}
+function ball(ctx,x,y,r,c1,c2,label,fs=9,alpha=1){
+  if(alpha<=0)return;ctx.save();ctx.globalAlpha*=alpha;
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g.addColorStop(0,c2);g.addColorStop(1,c1);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1;ctx.stroke();
+  if(label){ctx.fillStyle="#fff";font(ctx,fs,"700");ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,x,y+.5);}
+  ctx.restore();
+}
+const CU_A=["#a8582a","#f3b98a","Cu"], CU_I=["#1f6fb5","#9fd2f8","Cu²⁺"], FE=["#7a848e","#dbe1e7","Fe"], SO4=["#6f52ad","#cdbcf0","SO₄²⁻"];
+function electron(ctx,x,y,alpha=1){ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle="#ffd23f";ctx.strokeStyle="#9a7400";ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle="#7a5c00";font(ctx,7,"700");ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("−",x,y+.3);ctx.restore();}
+
+/* ================= MAKRO ================= */
+const makro={
+  dur:45,
+  init(){this.nL=[];this.nR=[];for(let i=0;i<=16;i++){this.nL.push(Math.random()*2-1);this.nR.push(Math.random()*2-1);}this.reset();},
+  reset(){this.t=0;this.wave=0;},
+  update(dt){this.t=Math.min(this.dur,this.t+dt);this.wave+=dt;},
+  draw(ctx){
+    const p=this.t/this.dur, SY=226, pe=ease(p);
+    ctx.fillStyle="#f4f1ea";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#d8c4a0";ctx.fillRect(0,468,W,32);ctx.fillStyle="#c4ad85";ctx.fillRect(0,468,W,3);
+    // wires
+    ctx.lineCap="round";ctx.lineWidth=4;
+    ctx.strokeStyle="#d33a2c";ctx.beginPath();ctx.moveTo(315,96);ctx.bezierCurveTo(270,120,240,140,240,178);ctx.stroke();
+    ctx.strokeStyle="#222";ctx.beginPath();ctx.moveTo(445,96);ctx.bezierCurveTo(490,120,480,140,480,178);ctx.stroke();
+    // power supply
+    rr(ctx,290,22,180,90,12);ctx.fillStyle="#2f3a4a";ctx.fill();
+    rr(ctx,335,32,90,30,5);ctx.fillStyle="#0f2a1a";ctx.fill();
+    txt(ctx,running?"3,0 V":"0,0 V",380,48,18,running?"#6dff9c":"#2f5a3d","700","center");
+    ctx.fillStyle=running?"#5dff8a":"#3a4a3f";ctx.beginPath();ctx.arc(380,78,5,0,TAU);ctx.fill();
+    txt(ctx,running?"EIN":"AUS",380,95,10,"#c9d3df","600","center");
+    ctx.fillStyle="#d33a2c";ctx.beginPath();ctx.arc(315,96,9,0,TAU);ctx.fill();txt(ctx,"+",315,96,14,"#fff","700","center");
+    ctx.fillStyle="#111";ctx.beginPath();ctx.arc(445,96,9,0,TAU);ctx.fill();txt(ctx,"−",445,96,14,"#fff","700","center");
+    txt(ctx,"Gleichspannung",380,126,12,"#5b6778","","center");
+    // beaker + solution
+    const bk=new Path2D();bk.moveTo(130,170);bk.lineTo(130,452);bk.quadraticCurveTo(130,468,146,468);bk.lineTo(574,468);bk.quadraticCurveTo(590,468,590,452);bk.lineTo(590,170);
+    const bkC=new Path2D(bk);bkC.closePath();
+    ctx.save();ctx.clip(bkC);
+    ctx.beginPath();ctx.moveTo(130,SY);
+    for(let x=130;x<=590;x+=10)ctx.lineTo(x,SY+1.6*Math.sin(x/22+this.wave*2.2));
+    ctx.lineTo(590,470);ctx.lineTo(130,470);ctx.closePath();
+    const sg=ctx.createLinearGradient(0,SY,0,468);sg.addColorStop(0,"rgba(70,145,230,.40)");sg.addColorStop(1,"rgba(30,95,200,.55)");
+    ctx.fillStyle=sg;ctx.fill();
+    ctx.restore();
+        // anode
+        const g=ctx.createLinearGradient(218,0,262,0);g.addColorStop(0,"#a8551f");g.addColorStop(.45,"#e8a06a");g.addColorStop(1,"#b5612a");
+        ctx.fillStyle=g;ctx.fillRect(218,184,44,SY-184+3);
+        const w=44*(1-.4*pe),half=w/2,amp=2.4*p,bot=430-14*pe,N=16;
+        ctx.beginPath();
+        for(let i=0;i<=N;i++){const y=lerp(SY,bot,i/N);const x=240-half+(i?this.nL[i]*amp:0);i?ctx.lineTo(x,y):ctx.moveTo(218,SY);if(!i)ctx.lineTo(x,y);}
+        for(let i=N;i>=0;i--){const y=lerp(SY,bot,i/N);ctx.lineTo(240+half+(i?this.nR[i]*amp:0),y);}
+        ctx.lineTo(262,SY);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#444";ctx.fillRect(232,174,16,13);
+        // key
+        const k=new Path2D();
+        k.arc(480,214,25,0,TAU);k.moveTo(489,206);k.arc(480,206,9,0,TAU,true);
+        k.rect(473,236,14,186);k.rect(487,372,12,10);k.rect(487,390,8,9);k.rect(487,406,14,14);
+        const kg=ctx.createLinearGradient(455,0,505,0);kg.addColorStop(0,"#7d868f");kg.addColorStop(.5,"#c9d0d7");kg.addColorStop(1,"#8a939c");
+        ctx.fillStyle=kg;ctx.fill(k);
+        ctx.save();ctx.beginPath();ctx.rect(440,SY+1,100,260);ctx.clip();
+        ctx.globalAlpha=ease(clamp(p*1.15));
+        const cg=ctx.createLinearGradient(455,0,505,0);cg.addColorStop(0,"#9c4d1c");cg.addColorStop(.5,"#e59a62");cg.addColorStop(1,"#a8541f");
+        ctx.fillStyle=cg;ctx.fill(k);ctx.restore();
+        ctx.strokeStyle="#4b535c";ctx.lineWidth=1.3;ctx.stroke(k);
+        ctx.fillStyle="#444";ctx.fillRect(473,178,14,12);
+    ctx.save();ctx.clip(bkC);ctx.beginPath();ctx.moveTo(130,SY);for(let x=130;x<=590;x+=10)ctx.lineTo(x,SY+1.6*Math.sin(x/22+this.wave*2.2));ctx.lineTo(590,470);ctx.lineTo(130,470);ctx.closePath();ctx.fillStyle="rgba(60,130,220,.13)";ctx.fill();
+    ctx.beginPath();for(let x=130;x<=590;x+=10){const y=SY+1.6*Math.sin(x/22+this.wave*2.2);x===130?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1.5;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="rgba(210,230,245,.15)";ctx.fill(bkC);
+    ctx.strokeStyle="#7d8fa3";ctx.lineWidth=3;ctx.stroke(bk);
+    ctx.beginPath();ctx.moveTo(122,170);ctx.lineTo(138,170);ctx.moveTo(582,170);ctx.lineTo(598,170);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(142,195);ctx.lineTo(142,440);ctx.stroke();
+    // labels
+    txt(ctx,"Anode (+)",30,150,15,"#9c3b1c","700");txt(ctx,"Kupferplatte",30,168,13,"#444");
+    ctx.strokeStyle="#9c3b1c";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(118,170);ctx.lineTo(214,250);ctx.stroke();
+    txt(ctx,"Kathode (−)",520,145,15,"#222","700");txt(ctx,"Schlüssel aus Eisen",520,163,13,"#444");
+    txt(ctx,"Kupfer(II)-sulfat-Lösung",360,452,13,"#0f3866","700","center");
+    // observation panel
+    rr(ctx,655,22,232,446,12);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#d8dee8";ctx.lineWidth=1;ctx.stroke();
+    txt(ctx,"Beobachtung",672,48,18,"#1c2633","700");
+    txt(ctx,`Versuchsdauer: ${Math.round(p*30)} min`,672,76,13,"#5b6778");
+    txt(ctx,"Kupferschicht am Schlüssel",672,102,12,"#444","600");
+    rr(ctx,672,112,198,11,5);ctx.fillStyle="#eee";ctx.fill();if(p>0){rr(ctx,672,112,Math.max(10,198*pe),11,5);ctx.fillStyle="#c46a2b";ctx.fill();}
+    txt(ctx,"Kupferplatte (Anode)",672,140,12,"#444","600");
+    rr(ctx,672,150,198,11,5);ctx.fillStyle="#eee";ctx.fill();rr(ctx,672,150,198*(1-.4*pe),11,5);ctx.fillStyle="#d08a55";ctx.fill();
+    const obs=[[.06,"Der Schlüssel bekommt einen rötlichen Schimmer."],[.3,"Der eingetauchte Teil wird kupferfarben."],[.5,"Die Kupferplatte wird dünner."],[.7,"Die blaue Farbe der Lösung bleibt gleich."],[.98,"Ergebnis: verkupferter Schlüssel. Der Teil oberhalb der Lösung bleibt grau."]];
+    let y=190;font(ctx,14);
+    if(p===0){ctx.fillStyle="#5b6778";ctx.textAlign="left";ctx.textBaseline="middle";wrap(ctx,"Drücke ▶ Start, um den Strom einzuschalten.",672,y,200,19);}
+    for(const [th,s] of obs){const a=clamp((p-th)/.04);if(a<=0)continue;ctx.globalAlpha=a;font(ctx,14);ctx.fillStyle="#c46a2b";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("•",672,y);ctx.fillStyle="#1c2633";y=wrap(ctx,s,686,y,190,19)+8;ctx.globalAlpha=1;}
+  }
+};
+
+/* ================= SUBMIKRO ================= */
+const WIRE=[[122,128],[122,40],[390,40],[510,40],[790,40],[790,128]];
+const WL=polyLen(WIRE).L;
+const sub={
+  rowY:i=>140+i*26, aX:c=>70+c*26, fX:c=>843-c*26, dX:k=>739-26*k,
+  init(){this.reset();},
+  reset(){
+    this.anode=new Array(13).fill(5);this.dep=new Array(13).fill(0);this.res=new Array(13).fill(0);
+    this.deposits=[];this.ions=[];this.elec=[];this.leaving=[];this.rings=[];this.water=[];
+    for(let i=0;i<7;i++)this.ions.push({type:"cu",x:rand(215,600),y:rand(145,455),th:rand(0,TAU),state:"free"});
+    for(let i=0;i<7;i++)this.ions.push({type:"so4",x:rand(215,650),y:rand(150,450),th:rand(0,TAU)});
+    for(let i=0;i<26;i++)this.water.push({x:rand(205,665),y:rand(140,465),th:rand(0,TAU),rot:rand(0,TAU)});
+    this.flow=0;this.capA={s:"",t:99};this.capK={s:"",t:99};this.endT=0;this.count=0;
+  },
+  pickRow(y){let best=-1,bs=1e9;for(let r=0;r<13;r++){const n=this.dep[r]+this.res[r];if(n>=3)continue;const s=Math.abs(this.rowY(r)-y)+n*30;if(s<bs){bs=s;best=r;}}return best;},
+  oxidize(){
+    const m=Math.max(...this.anode);if(m<=2)return;
+    const rows=[];this.anode.forEach((c,i)=>{if(c===m)rows.push(i);});
+    const r=rows[Math.floor(Math.random()*rows.length)],c=this.anode[r]-1,x=this.aX(c),y=this.rowY(r);
+    this.anode[r]--;this.leaving.push({x,y,t:0});
+    for(let j=0;j<2;j++)this.elec.push({x0:x+(j?4:-4),y0:y+(j?5:-5),x1:122,y1:128,t:-j*.2,dur:.8});
+    this.rings.push({x,y,t:0,c:"224,123,42"});
+    this.capA={s:"Anode (+): Cu → Cu²⁺ + 2 e⁻  (Oxidation)",t:0};
+  },
+  update(dt){
+    this.flow+=50*dt;this.capA.t+=dt;this.capK.t+=dt;
+    for(const w of this.water){w.th+=rand(-3,3)*dt;w.x+=Math.cos(w.th)*14*dt;w.y+=Math.sin(w.th)*14*dt;w.rot+=dt*.8;
+      if(w.x<205||w.x>665){w.th=Math.PI-w.th;w.x=clamp(w.x,205,665);} if(w.y<140||w.y>465){w.th=-w.th;w.y=clamp(w.y,140,465);}}
+    for(const ion of this.ions){
+      if(ion.type==="so4"){ion.th+=rand(-3,3)*dt;ion.x+=(-3+18*Math.cos(ion.th))*dt;ion.y+=18*Math.sin(ion.th)*dt;
+        if(ion.x<210||ion.x>655){ion.th=Math.PI-ion.th;ion.x=clamp(ion.x,210,655);} if(ion.y<150||ion.y>455){ion.th=-ion.th;ion.y=clamp(ion.y,150,455);} continue;}
+      if(ion.state==="free"){
+        ion.th+=rand(-3,3)*dt;ion.x+=(30+20*Math.cos(ion.th))*dt;ion.y+=20*Math.sin(ion.th)*dt;
+        if(ion.y<145){ion.y=145;ion.th=-ion.th;} if(ion.y>458){ion.y=458;ion.th=-ion.th;}
+        if(ion.x>615){const row=this.pickRow(ion.y);
+          if(row<0)ion.x=615;
+          else{const k=this.dep[row]+this.res[row];this.res[row]++;Object.assign(ion,{state:"approach",row,tx:this.dX(k),ty:this.rowY(row)});}}
+      }else if(ion.state==="approach"){
+        const dx=ion.tx-ion.x,dy=ion.ty-ion.y,d=Math.hypot(dx,dy),st=80*dt;
+        if(d<=st){ion.x=ion.tx;ion.y=ion.ty;ion.state="reduce";ion.t=0;
+          for(let j=0;j<2;j++)this.elec.push({x0:this.fX(1)+rand(-4,4),y0:ion.ty+(j?9:-9),x1:ion.tx+(j?5:-5),y1:ion.ty+(j?4:-4),t:-j*.2,dur:.7});
+          this.rings.push({x:ion.tx,y:ion.ty,t:0,c:"31,111,181"});
+        }else{ion.x+=dx/d*st;ion.y+=dy/d*st;}
+      }else if(ion.state==="reduce"){
+        ion.t+=dt;
+        if(ion.t>1){this.deposits.push({x:ion.tx,y:ion.ty,f:1});this.dep[ion.row]++;this.res[ion.row]--;ion.dead=true;this.count++;
+          this.capK={s:"Kathode (−): Cu²⁺ + 2 e⁻ → Cu  (Reduktion)",t:0};this.oxidize();}
+      }
+    }
+    this.ions=this.ions.filter(i=>!i.dead);
+    for(const L of this.leaving){L.t+=dt;if(L.t>.9){L.dead=true;this.ions.push({type:"cu",x:L.x+10,y:L.y,th:rand(-.5,.5),state:"free"});}}
+    this.leaving=this.leaving.filter(l=>!l.dead);
+    for(const e of this.elec)e.t+=dt;this.elec=this.elec.filter(e=>e.t<e.dur);
+    for(const r of this.rings)r.t+=dt;this.rings=this.rings.filter(r=>r.t<.9);
+    for(const d of this.deposits)d.f=Math.max(0,d.f-dt*1.2);
+    if(Math.max(...this.anode)<=2&&!this.leaving.length){this.endT+=dt;if(this.endT>4)this.reset();}
+  },
+  draw(ctx){
+    ctx.fillStyle="#f7f9fc";ctx.fillRect(0,0,W,H);
+    const sg=ctx.createLinearGradient(0,120,0,475);sg.addColorStop(0,"#e1eefb");sg.addColorStop(1,"#cde2f6");
+    ctx.fillStyle=sg;ctx.fillRect(40,120,820,355);
+    txt(ctx,"Lösung: Wasser mit Cu²⁺- und SO₄²⁻-Ionen",450,104,12,"#2b5d8f","600","center");
+    txt(ctx,"Teilchenmodell – stark vergrössert",20,18,12,"#5b6778");
+    txt(ctx,`Abgeschiedene Cu-Atome: ${this.count}`,880,18,12,"#5b6778","600","right");
+    txt(ctx,"Anode (+)",112,72,14,"#9c3b1c","700","right");txt(ctx,"Kupferplatte",112,90,12,"#444","","right");
+    txt(ctx,"Kathode (−)",800,72,14,"#1c2633","700");txt(ctx,"Eisen-Schlüssel",800,90,12,"#444");
+    // water
+    for(const w of this.water){ctx.save();ctx.globalAlpha=.35;ctx.translate(w.x,w.y);ctx.rotate(w.rot);
+      ctx.fillStyle="#fff";ctx.strokeStyle="#999";ctx.lineWidth=.6;
+      for(const a of[-.9,.9]){ctx.beginPath();ctx.arc(Math.cos(a)*6,Math.sin(a)*6,3.2,0,TAU);ctx.fill();ctx.stroke();}
+      ctx.fillStyle="#e0605a";ctx.beginPath();ctx.arc(0,0,5,0,TAU);ctx.fill();ctx.restore();}
+    // anode lattice
+    for(let r=0;r<13;r++)for(let c=0;c<this.anode[r];c++)ball(ctx,this.aX(c),this.rowY(r),13,CU_A[0],CU_A[1],CU_A[2]);
+    for(const L of this.leaving){const f=clamp(L.t/.9),x=L.x+10*ease(f),y=L.y,g=clamp((f-.5)/.4);
+      ctx.fillStyle=`rgba(255,170,60,${.4*(1-f)})`;ctx.beginPath();ctx.arc(x,y,21,0,TAU);ctx.fill();
+      ball(ctx,x,y,13,CU_A[0],CU_A[1],CU_A[2],9,1-g);ball(ctx,x,y,13,CU_I[0],CU_I[1],CU_I[2],9,g);}
+    // cathode lattice
+    for(let r=0;r<13;r++)for(let c=0;c<4;c++)ball(ctx,this.fX(c),this.rowY(r),13,FE[0],FE[1],FE[2]);
+    for(const d of this.deposits){if(d.f>0){ctx.fillStyle=`rgba(255,190,90,${.5*d.f})`;ctx.beginPath();ctx.arc(d.x,d.y,20,0,TAU);ctx.fill();}
+      ball(ctx,d.x,d.y,13,CU_A[0],CU_A[1],CU_A[2]);}
+    // ions
+    for(const ion of this.ions){
+      if(ion.type==="so4"){ball(ctx,ion.x,ion.y,17,SO4[0],SO4[1],SO4[2],8.5);continue;}
+      if(ion.state==="reduce"){const g=clamp((ion.t-.6)/.4);
+        ctx.fillStyle=`rgba(120,190,255,${.35*(1-g)})`;ctx.beginPath();ctx.arc(ion.x,ion.y,20,0,TAU);ctx.fill();
+        ball(ctx,ion.x,ion.y,13,CU_I[0],CU_I[1],CU_I[2],9,1-g);ball(ctx,ion.x,ion.y,13,CU_A[0],CU_A[1],CU_A[2],9,g);}
+      else ball(ctx,ion.x,ion.y,13,CU_I[0],CU_I[1],CU_I[2]);
+    }
+    // wire & source
+    ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#7c838c";ctx.lineWidth=5;
+    ctx.beginPath();WIRE.forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
+    rr(ctx,385,14,130,52,10);ctx.fillStyle="#2f3a4a";ctx.fill();
+    txt(ctx,"Spannungsquelle",450,32,11,"#fff","600","center");
+    txt(ctx,"+",398,50,18,"#ff6b5e","700","center");txt(ctx,"−",502,50,18,"#fff","700","center");
+    for(let s=this.flow%26;s<WL;s+=26){const [x,y]=polyAt(WIRE,s/WL);if(x>383&&x<517&&y<70)continue;electron(ctx,x,y);}
+    txt(ctx,"Elektronenfluss →",255,28,12,"#8a6700","600","center");txt(ctx,"Elektronenfluss →",650,28,12,"#8a6700","600","center");
+    // local electrons
+    for(const e of this.elec){if(e.t<0)continue;const f=ease(clamp(e.t/e.dur));electron(ctx,lerp(e.x0,e.x1,f),lerp(e.y0,e.y1,f));}
+    for(const r of this.rings){const f=r.t/.9;ctx.strokeStyle=`rgba(${r.c},${1-f})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(r.x,r.y,15+22*f,0,TAU);ctx.stroke();}
+    // captions
+    ctx.fillStyle="#fff";ctx.fillRect(0,476,W,24);
+    const aA=clamp(1-(this.capA.t-3)),aK=clamp(1-(this.capK.t-3));
+    if(this.endT>0)txt(ctx,"Anode fast aufgebraucht – Neustart …",450,488,13,"#5b6778","600","center");
+    else if(aA<=0&&aK<=0)txt(ctx,"Cu²⁺-Ionen wandern zur Kathode – Elektronen fliessen durch den Draht.",450,488,13,"#5b6778","600","center");
+    else{ctx.save();ctx.globalAlpha=aA;txt(ctx,this.capA.s,45,488,13,"#b0561c","700");ctx.globalAlpha=aK;txt(ctx,this.capK.s,855,488,13,"#1f6fb5","700","right");ctx.restore();}
+  }
+};
+
+/* ================= SYMBOLISCH ================= */
+const C_CU="#b05a22",C_I="#1f6fb5",C_E="#a07800",C_K="#333";
+const LT=[{s:"Cu(s)",c:C_CU},{s:"→",c:C_K},{s:"Cu²⁺(aq)",c:C_I},{s:"+",c:C_K},{s:"2 e⁻",c:C_E}];
+const RT=[{s:"Cu²⁺(aq)",c:C_I},{s:"+",c:C_K},{s:"2 e⁻",c:C_E},{s:"→",c:C_K},{s:"Cu(s)",c:C_CU}];
+const GT=[{s:"Cu(s) Anode",c:C_CU},{s:"→",c:C_K},{s:"Cu(s) Schlüssel",c:C_CU}];
+function layoutEq(ctx,toks,cx,size){font(ctx,size,"700");const gap=size*.55;const ws=toks.map(t=>ctx.measureText(t.s).width);
+  const tot=ws.reduce((a,b)=>a+b,0)+gap*(toks.length-1);let x=cx-tot/2;return toks.map((t,i)=>{const c=x+ws[i]/2;x+=ws[i]+gap;return{...t,x:c,w:ws[i]};});}
+function tok(ctx,t,x,y,alpha,size,pill=false,scale=1){if(alpha<=0)return;ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.scale(scale,scale);
+  font(ctx,size,"700");if(pill){const w=ctx.measureText(t.s).width+18;rr(ctx,-w/2,-size*.75,w,size*1.5,size*.75);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle=t.c;ctx.lineWidth=2;ctx.stroke();}
+  ctx.fillStyle=t.c;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t.s,0,1);ctx.restore();}
+const sym={
+  L:11,init(){this.reset();},reset(){this.t=0;},update(dt){this.t=(this.t+dt)%this.L;},
+  draw(ctx){
+    const t=this.t,a=(t0,t1)=>clamp((t-t0)/(t1-t0)),EQY=232,FS=25;
+    ctx.fillStyle="#fbfaf7";ctx.fillRect(0,0,W,H);
+    const actL=t<2.6,actM=t>=2.6&&t<5,actR=t>=5&&t<7,actG=t>=7;
+    // wires & source
+    ctx.strokeStyle=actM?"#c99700":"#9aa0a6";ctx.lineWidth=actM?4:3;ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(380,140);ctx.lineTo(380,42);ctx.lineTo(400,42);ctx.moveTo(500,42);ctx.lineTo(520,42);ctx.lineTo(520,140);ctx.stroke();
+    rr(ctx,400,20,100,44,9);ctx.fillStyle="#2f3a4a";ctx.fill();
+    txt(ctx,"+",413,42,16,"#ff6b5e","700","center");txt(ctx,"−",487,42,16,"#fff","700","center");txt(ctx,"Quelle",450,42,11,"#fff","600","center");
+    // boxes
+    rr(ctx,30,140,400,145,14);ctx.fillStyle="#fff4ec";ctx.fill();ctx.strokeStyle="#e0a57a";ctx.lineWidth=actL?3.5:1.5;ctx.stroke();
+    txt(ctx,"Anode (+)",50,166,17,"#9c3b1c","700");txt(ctx,"Oxidation = Elektronenabgabe",50,188,13,"#5b6778");
+    txt(ctx,"Die Kupferplatte löst sich auf.",230,270,13,"#7a6a5e","italic","center");
+    rr(ctx,470,140,400,145,14);ctx.fillStyle="#eef6fd";ctx.fill();ctx.strokeStyle="#7fb2e0";ctx.lineWidth=actR?3.5:1.5;ctx.stroke();
+    txt(ctx,"Kathode (−)",490,166,17,"#1c2633","700");txt(ctx,"Reduktion = Elektronenaufnahme",490,188,13,"#5b6778");
+    txt(ctx,"Kupfer lagert sich am Schlüssel ab.",670,270,13,"#5e6a7a","italic","center");
+    rr(ctx,30,298,840,42,10);ctx.fillStyle=actM?"#d3e7fa":"#e6f0fa";ctx.fill();
+    txt(ctx,"Lösung (Elektrolyt)",46,319,13,"#2b5d8f","700");txt(ctx,"SO₄²⁻ bleibt unverändert",856,319,12,"#6f52ad","600","right");
+    rr(ctx,130,356,640,114,14);ctx.fillStyle="#f3f0fa";ctx.fill();ctx.strokeStyle="#a596cf";ctx.lineWidth=actG?3.5:1.5;ctx.stroke();
+    txt(ctx,"Gesamtreaktion",150,380,15,"#5a4a8f","700");
+    // step text & legend
+    const steps=[[0,"Schritt 1: An der Anode liegt metallisches Kupfer vor: Cu(s)."],[1.5,"Schritt 2: Jedes Cu-Atom gibt 2 Elektronen ab und wird zum Cu²⁺-Ion (Oxidation)."],
+      [2.6,"Schritt 3: Die Elektronen fliessen durch den Draht, die Cu²⁺-Ionen wandern durch die Lösung."],[5,"Schritt 4: An der Kathode nimmt jedes Cu²⁺-Ion 2 Elektronen auf und wird zu Cu(s) (Reduktion)."],
+      [7,"Schritt 5: Insgesamt wird Kupfer von der Anode auf den Schlüssel übertragen."]];
+    let st=steps[0][1];for(const [t0,s] of steps)if(t>=t0)st=s;
+    font(ctx,14,"600");ctx.fillStyle="#1c2633";ctx.textAlign="left";ctx.textBaseline="middle";wrap(ctx,st,24,30,340,20);
+    txt(ctx,"(s) = fest",548,30,13,"#5b6778");txt(ctx,"(aq) = in Wasser gelöst",548,50,13,"#5b6778");txt(ctx,"e⁻ = Elektron",548,70,13,"#5b6778");
+    ctx.save();
+    if(t>10.3)ctx.globalAlpha=1-(t-10.3)/.7;
+    const L=layoutEq(ctx,LT,230,FS),R=layoutEq(ctx,RT,670,FS);
+    // left equation
+    tok(ctx,L[0],L[0].x,EQY,a(0,.6),FS);
+    tok(ctx,L[1],L[1].x,EQY,a(1,1.4),FS);
+    const em=ease(a(1.5,2.3)),ghost=(t>=2.6&&t<5)?.3:1;
+    tok(ctx,L[2],lerp(L[0].x,L[2].x,em),EQY,a(1.5,1.9)*ghost,FS);
+    tok(ctx,L[4],lerp(L[0].x,L[4].x,em),EQY,a(1.5,1.9)*ghost,FS);
+    tok(ctx,L[3],L[3].x,EQY,a(1.9,2.3),FS);
+    // travelling
+    if(t>=2.6&&t<5){const f=ease(a(2.6,5));
+      const pI=polyAt([[L[2].x,EQY],[L[2].x,319],[R[0].x,319],[R[0].x,EQY]],f);
+      const pE=polyAt([[L[4].x,EQY],[380,140],[380,42],[520,42],[520,140],[R[2].x,EQY]],f);
+      tok(ctx,L[2],pI[0],pI[1],1,20,true);tok(ctx,L[4],pE[0],pE[1],1,20,true);}
+    // right equation
+    const pop=t>=5?1+.25*Math.max(0,1-(t-5)/.4):1;
+    tok(ctx,R[0],R[0].x,EQY,t>=5?1:0,FS,false,pop);
+    tok(ctx,R[2],R[2].x,EQY,t>=5?1:0,FS,false,pop);
+    tok(ctx,R[1],R[1].x,EQY,a(5,5.3),FS);
+    tok(ctx,R[3],R[3].x,EQY,a(5.4,5.8),FS);
+    if(t>=5.8&&t<6.6){const f=ease(a(5.8,6.6));
+      tok(ctx,R[0],lerp(R[0].x,R[4].x,f),EQY-30*Math.sin(f*Math.PI),1-f,18,true);
+      tok(ctx,R[2],lerp(R[2].x,R[4].x,f),EQY+30*Math.sin(f*Math.PI),1-f,18,true);}
+    tok(ctx,R[4],R[4].x,EQY,a(6.3,6.7),FS);
+    if(t>6.5&&t<7.4){const f=(t-6.5)/.9;ctx.strokeStyle=`rgba(196,106,43,${1-f})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(R[4].x,EQY,20+30*f,0,TAU);ctx.stroke();}
+    // overall
+    const ga=a(7,7.7),G=layoutEq(ctx,GT,450,23);
+    G.forEach(g=>tok(ctx,g,g.x,414,ga,23));
+    ctx.globalAlpha*=ga;font(ctx,13);ctx.fillStyle="#5b6778";ctx.textAlign="center";
+    ctx.fillText("Pro Ion, das sich am Schlüssel abscheidet, löst sich an der Anode ein neues – die Lösung bleibt blau.",450,448);
+    ctx.restore();
+  }
+};
+
+/* ================= STEUERUNG ================= */
+let running=true,speed=1,mode="makro";
+const scenes={makro,submikro:sub,symbolisch:sym};
+const canv={};
+for(const k in scenes){scenes[k].init();const cv=document.getElementById("cv-"+k);canv[k]={cv,ctx:cv.getContext("2d")};}
+const stage=document.getElementById("stage"),playBtn=document.getElementById("play");
+function setMode(m){mode=m;stage.className=m==="all"?"all":"single";
+  document.querySelectorAll(".level[data-level]").forEach(l=>l.classList.toggle("show",l.dataset.level===m));
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+function setRun(r){running=r;playBtn.textContent=r?"⏸ Pause":"▶ Start";}
+playBtn.onclick=()=>setRun(!running);
+document.getElementById("reset").onclick=()=>{for(const k in scenes)scenes[k].reset();};
+document.getElementById("speed").onchange=e=>speed=parseFloat(e.target.value);
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="SELECT"){e.preventDefault();setRun(!running);}});
+setMode("makro");
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running)for(const k in scenes)scenes[k].update(dt*speed);
+  for(const k in scenes){if(mode!=="all"&&mode!==k)continue;const {cv,ctx}=canv[k];
+    const dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.round(w*H/W);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+    ctx.setTransform(w/W,0,0,w/W,0,0);scenes[k].draw(ctx);}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

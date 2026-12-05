@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unser Sonnensystem – Warum fallen die Planeten nicht in die Sonne?</title>
+<style>
+  :root{
+    --bg:#0a0f26; --panel:#161d42; --panel2:#1f2857; --text:#f5f7ff; --muted:#b9c2ec; --sun:#ffcc33;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Trebuchet MS","Segoe UI","Verdana",sans-serif}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;height:64px}
+  h1{margin:0;font-size:clamp(20px,2.6vw,30px)}
+  h1 .sun{display:inline-block;animation:spin 12s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sub{color:var(--muted);font-size:15px;flex:1}
+  #fullBtn{background:var(--panel2);color:var(--text);border:none;border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
+
+  main{flex:none;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:minmax(0,1fr);
+    gap:12px;padding:0 12px 12px;height:calc(100vh - 64px);height:calc(100dvh - 64px)}
+  #stage, aside{min-height:0}
+  #stage{position:relative;border-radius:18px;overflow:hidden;
+    background:radial-gradient(ellipse at center,#0f1738 0%,#03050f 75%)}
+  canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+  aside{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:2px}
+  @media (max-width:900px){
+    header{height:auto}
+    .sub{flex-basis:100%;order:3;font-size:14px}
+    main{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
+    #stage{height:min(85vh,100vw);min-height:340px}
+    aside{overflow:visible}
+  }
+
+  .card{background:var(--panel);border-radius:16px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:19px}
+
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .b{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:28px;line-height:1;
+    padding:10px 6px;border:none;border-radius:14px;cursor:pointer;color:#141833;font-family:inherit;
+    box-shadow:0 4px 0 rgba(0,0,0,.4);transition:transform .08s, box-shadow .08s, filter .2s}
+  .b span{font-size:16px;font-weight:700}
+  .b:hover{filter:brightness(1.08)}
+  .b:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+  .stop{background:#ff6b6b}.normal{background:#6ee7a0}.slow{background:#86ccff}
+  .fast{background:#ffb84d}.pause{background:#e3e7f7}.reset{background:#cbb8ff}
+
+  .speedrow{display:flex;justify-content:space-between;align-items:baseline}
+  #pct{font-size:30px;color:var(--sun)}
+  .meter{position:relative;height:22px;border-radius:11px;margin:10px 0 4px;
+    background:linear-gradient(90deg,#ff5252 0 43.7%,#ffb347 43.7% 59.4%,#4ade80 59.4% 65.6%,#ffb347 65.6% 87.5%,#b48cff 87.5% 100%)}
+  #marker{position:absolute;top:-6px;left:62.5%;width:7px;height:34px;background:#fff;border-radius:4px;
+    box-shadow:0 0 6px #000;transform:translateX(-50%);transition:left .35s}
+  .zones{position:relative;height:26px;font-size:18px}
+  .zones span{position:absolute;transform:translateX(-50%)}
+  #hint{margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:var(--panel2);
+    border-left:6px solid #4ade80;font-size:16px;line-height:1.4}
+  .count{margin:6px 0 0;color:var(--muted)}
+
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toggles label{display:flex;align-items:center;gap:8px;background:var(--panel2);padding:8px 10px;
+    border-radius:10px;cursor:pointer;font-size:15px}
+  .toggles input{width:20px;height:20px;accent-color:var(--sun)}
+
+  details{background:var(--panel);border-radius:16px;padding:12px 14px}
+  summary{cursor:pointer;font-weight:bold;font-size:18px}
+  details p, details li{line-height:1.5;font-size:15.5px}
+  details ol{padding-left:22px;margin:8px 0}
+  .merk{background:var(--panel2);border-radius:10px;padding:8px 10px}
+  .merk b{color:var(--sun)}
+
+  /* Overlays in der Animation */
+  #toasts{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;
+    gap:6px;align-items:center;pointer-events:none;width:92%}
+  .toast{background:rgba(18,22,52,.93);border:2px solid var(--sun);padding:8px 16px;border-radius:999px;
+    font-weight:bold;font-size:17px;text-align:center;animation:pop .3s ease-out;transition:opacity .6s}
+  .toast.hot{border-color:#ff7a3d}.toast.cold{border-color:#86ccff}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  #info{position:absolute;left:12px;bottom:12px;max-width:min(360px,calc(100% - 24px));
+    background:rgba(22,29,66,.95);border:2px solid var(--sun);border-radius:16px;padding:12px 14px 10px}
+  #info h3{margin:0 30px 6px 0;font-size:20px}
+  #info p{margin:0;line-height:1.45;font-size:15.5px}
+  #infoClose{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--text);font-size:22px;cursor:pointer}
+  .hidden{display:none !important}
+  #tapHint{position:absolute;left:12px;bottom:12px;background:rgba(22,29,66,.85);padding:8px 12px;
+    border-radius:12px;font-size:15px;pointer-events:none;transition:opacity .6s}
+  #legend{position:absolute;right:12px;bottom:12px;background:rgba(22,29,66,.9);padding:8px 12px;
+    border-radius:12px;font-size:14px;line-height:1.5;pointer-events:none}
+  .g{color:#4ade80;font-weight:bold}.r{color:#ff6b6b;font-weight:bold}
+  #pausedBadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;
+    background:rgba(0,0,0,.55);padding:10px 18px;border-radius:14px;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="sun">☀️</span> Unser Sonnensystem</h1>
+  <div class="sub">Warum fallen die Planeten nicht in die Sonne? Probiere es aus!</div>
+  <button id="fullBtn">⛶ Vollbild</button>
+</header>
+
+<main>
+  <section id="stage">
+    <canvas id="sky" aria-label="Animation des Sonnensystems"></canvas>
+    <div id="toasts"></div>
+    <div id="tapHint">👆 Tippe auf die Sonne oder einen Planeten!</div>
+    <div id="info" class="hidden">
+      <button id="infoClose" aria-label="Schliessen">✕</button>
+      <h3 id="infoTitle"></h3>
+      <p id="infoText"></p>
+    </div>
+    <div id="legend" class="hidden">
+      <span class="g">➜ grüner Pfeil</span> = Schwung (dorthin fliegt der Planet)<br>
+      <span class="r">➜ roter Pfeil</span> = Anziehung der Sonne
+    </div>
+    <div id="pausedBadge" class="hidden">⏸️ Pause</div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="btns">
+        <button class="b stop"   id="bStop">⛔<span>Planeten anhalten</span></button>
+        <button class="b normal" id="bNormal">✅<span>Normales Tempo</span></button>
+        <button class="b slow"   id="bSlow">🐢<span>Langsamer</span></button>
+        <button class="b fast"   id="bFast">🐇<span>Schneller</span></button>
+        <button class="b pause"  id="bPause">⏸️<span>Pause</span></button>
+        <button class="b reset"  id="bReset">🔄<span>Neu starten</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="speedrow"><b>Tempo der Planeten</b><b id="pct">100 %</b></div>
+      <div class="meter"><div id="marker"></div></div>
+      <div class="zones">
+        <span style="left:21.8%">🔥</span><span style="left:51.5%">🐢</span>
+        <span style="left:62.5%">✅</span><span style="left:76.5%">🐇</span><span style="left:93.7%">🚀</span>
+      </div>
+      <p id="hint"></p>
+      <p class="count">🪐 Planeten im Sonnensystem: <b id="count">8 von 8</b></p>
+    </div>
+
+    <div class="card toggles">
+      <label><input type="checkbox" id="tTrails" checked> Spuren</label>
+      <label><input type="checkbox" id="tOrbits" checked> Bahnen</label>
+      <label><input type="checkbox" id="tNames" checked> Namen</label>
+      <label><input type="checkbox" id="tArrows"> Pfeile</label>
+      <label style="grid-column:1/-1"><input type="checkbox" id="tFast"> ⏩ Zeitraffer (alles läuft 3× schneller)</label>
+    </div>
+
+    <details open>
+      <summary>🤔 Warum fallen die Planeten nicht in die Sonne?</summary>
+      <p>Die Sonne ist riesig und <b>zieht alle Planeten zu sich</b>. Diese Kraft heisst <b>Schwerkraft</b>.</p>
+      <p>Die Planeten sind aber sehr schnell unterwegs. Sie haben <b>Schwung</b> und wollen eigentlich geradeaus weiterfliegen.</p>
+      <p>Schwung und Anziehung zusammen ergeben eine <b>Umlaufbahn</b> – der Planet fliegt immer rund um die Sonne.</p>
+      <p>🎾 <b>Stell dir vor:</b> Du schleuderst einen Ball an einer Schnur im Kreis. Die Schnur zieht den Ball zu dir – wie die Sonne. Lässt du los, fliegt der Ball davon. Ist der Ball zu langsam, fällt er herunter.</p>
+    </details>
+
+    <details>
+      <summary>🔬 Forscheraufträge</summary>
+      <ol>
+        <li>Drücke <b>⛔ Planeten anhalten</b>. Was passiert? Warum?</li>
+        <li>Drücke <b>🔄 Neu starten</b> und dann zweimal <b>🐢 Langsamer</b>. Wie sieht die Bahn jetzt aus?</li>
+        <li>Mache die Planeten immer langsamer. Welcher Planet stürzt <b>zuerst</b> in die Sonne?</li>
+        <li>Drücke mehrmals <b>🐇 Schneller</b>. Was passiert ab etwa 140 %?</li>
+        <li>Schalte die <b>Pfeile</b> ein. Was zeigen der grüne und der rote Pfeil?</li>
+        <li>Welcher Planet braucht am längsten für eine Runde um die Sonne?</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>💡 Gut zu wissen</summary>
+      <p class="merk">Merksatz für die Reihenfolge:<br>
+        <b>M</b>ein <b>V</b>ater <b>e</b>rklärt <b>m</b>ir <b>j</b>eden <b>S</b>onntag <b>u</b>nseren <b>N</b>achthimmel.<br>
+        = <b>M</b>erkur, <b>V</b>enus, <b>E</b>rde, <b>M</b>ars, <b>J</b>upiter, <b>S</b>aturn, <b>U</b>ranus, <b>N</b>eptun</p>
+      <p>⚠️ Im echten Weltall sind die Planeten <b>viel weiter</b> voneinander entfernt und die Sonne ist <b>viel grösser</b>. Sonst würde nicht alles auf den Bildschirm passen.</p>
+      <p>🌍 Die Erde braucht für eine Runde um die Sonne genau <b>1 Jahr</b>. Planeten, die weiter weg sind, brauchen länger – sie haben einen längeren Weg und sind langsamer.</p>
+    </details>
+  </aside>
+</main>
+
+<script>
+(() => {
+  // ---------- Daten ----------
+  const GM = 1.5e6;        // Stärke der Anziehung der Sonne (Simulationseinheit)
+  const SUN_R = 30;        // Radius der Sonne
+  const BASE_VIEW = 420;   // sichtbarer Bereich (normal)
+  const MAX_VIEW = 1200;   // so weit zoomt die Kamera maximal heraus
+
+  const PLANETS = [
+    {name:'Merkur', emoji:'⚪', r:70,  size:4,   c1:'#ebe5db', c2:'#8d877e',
+      fact:'Der kleinste Planet und am nächsten bei der Sonne. Er braucht nur 88 Tage für eine Runde um die Sonne. Am Tag ist es dort glühend heiss, in der Nacht eiskalt.'},
+    {name:'Venus', emoji:'🟡', r:100, size:7,   c1:'#fff2c4', c2:'#d19f45',
+      fact:'Der heisseste Planet – über 400 °C! Dicke Wolken halten die Wärme fest wie eine Decke. Am Himmel sieht man die Venus oft als hellen «Abendstern».'},
+    {name:'Erde', emoji:'🌍', r:132, size:7.5, c1:'#8fd3ff', c2:'#1d5fbf',
+      fact:'Unser Zuhause! Der einzige Planet, auf dem wir Leben kennen. Es gibt viel Wasser. Für eine Runde um die Sonne braucht die Erde 1 Jahr, also 365 Tage.'},
+    {name:'Mars', emoji:'🔴', r:165, size:5.5, c1:'#ff9e78', c2:'#b0381b',
+      fact:'Der rote Planet. Sein Boden ist rot wie Rost. Auf dem Mars steht der höchste Vulkan im Sonnensystem – mehr als doppelt so hoch wie der Mount Everest.'},
+    {name:'Jupiter', emoji:'🟠', r:215, size:16, c1:'#f5dfbd', c2:'#ad7647',
+      fact:'Der grösste Planet. Über 1000 Erden würden in ihn hineinpassen! Der grosse rote Fleck ist ein riesiger Sturm – grösser als die ganze Erde.'},
+    {name:'Saturn', emoji:'🪐', r:270, size:12, c1:'#fbe9b5', c2:'#c09450',
+      fact:'Er hat wunderschöne Ringe aus Eis und Gestein. Saturn ist so leicht, dass er in einer riesigen Badewanne schwimmen würde.'},
+    {name:'Uranus', emoji:'🔵', r:325, size:9.5, c1:'#d6fcff', c2:'#48aebf',
+      fact:'Ein eisiger Planet, der auf der Seite liegt – er rollt wie eine Kugel um die Sonne. Für eine Runde braucht er 84 Jahre.'},
+    {name:'Neptun', emoji:'🔵', r:380, size:9.5, c1:'#93b5ff', c2:'#2944c4',
+      fact:'Der Planet, der am weitesten weg von der Sonne ist. Dort wehen die stärksten Winde im Sonnensystem. Eine Runde um die Sonne dauert 165 Jahre!'},
+  ];
+  const SUN_FACT = 'Die Sonne ist ein Stern – eine riesige Kugel aus glühendem Gas. Über eine Million Erden würden in sie hineinpassen. Mit ihrer Schwerkraft hält sie alle Planeten fest.';
+
+  // ---------- Zustand ----------
+  let bodies = [], particles = [], stars = [];
+  let factor = 1, paused = false, timeFast = false;
+  let view = BASE_VIEW, sunFlash = 0, selected = null;
+  const opts = {trails:true, orbits:true, names:true, arrows:false};
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('sky'), ctx = canvas.getContext('2d'), stage = $('stage');
+  let W = 0, H = 0, DPR = 1;
+
+  // ---------- Grösse / Sterne ----------
+  function resize(){
+    const r = stage.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    stars = [];
+    const n = Math.round(W * H / 2200);
+    for (let i = 0; i < n; i++) stars.push({x:Math.random()*W, y:Math.random()*H,
+      s:Math.random()*1.4+0.3, p:Math.random()*6.28, sp:0.5+Math.random()*1.5});
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  // ---------- Simulation ----------
+  function reset(){
+    bodies = PLANETS.map((p, i) => {
+      const ang = 0.6 + i * 2.4;
+      const v = Math.sqrt(GM / p.r);
+      return {...p, idx:i, x:p.r*Math.cos(ang), y:p.r*Math.sin(ang),
+        vx:-v*Math.sin(ang), vy:v*Math.cos(ang), alive:true, trail:[]};
+    });
+    particles = []; factor = 1; selected = null; hideInfo();
+    updateUI();
+  }
+
+  // Tempo setzen: jeder Planet bekommt "factor × Kreisbahn-Tempo" quer zur Sonne
+  function setFactor(f){
+    factor = Math.round(Math.max(0, Math.min(1.6, f)) * 10) / 10;
+    for (const b of bodies){
+      if (!b.alive) continue;
+      const r = Math.hypot(b.x, b.y);
+      const v = factor * Math.sqrt(GM / r);
+      b.vx = -v * b.y / r; b.vy = v * b.x / r;
+    }
+    if (paused) toast('⏸️ Pause ist an – drücke ▶️ Weiter!');
+    updateUI();
+  }
+
+  function physics(dt){
+    for (const b of bodies){
+      if (!b.alive) continue;
+      // Leapfrog-Verfahren (stabil für Umlaufbahnen)
+      let r2 = b.x*b.x + b.y*b.y, r = Math.sqrt(r2), k = -GM / (r2 * r);
+      b.vx += 0.5*dt*k*b.x; b.vy += 0.5*dt*k*b.y;
+      b.x += dt*b.vx; b.y += dt*b.vy;
+      r2 = b.x*b.x + b.y*b.y; r = Math.sqrt(r2); k = -GM / (r2 * r);
+      b.vx += 0.5*dt*k*b.x; b.vy += 0.5*dt*k*b.y;
+
+      if (r < SUN_R) { crash(b); continue; }
+      if (r > 1500){
+        const E = 0.5*(b.vx*b.vx + b.vy*b.vy) - GM / r;
+        if (E >= 0 || r > 4000) escape(b);
+      }
+    }
+  }
+
+  function crash(b){
+    b.alive = false; sunFlash = 1;
+    const r = Math.hypot(b.x, b.y);
+    for (let i = 0; i < 40; i++){
+      const a = Math.atan2(b.y, b.x) + (Math.random() - 0.5) * 2.4;
+      const s = 40 + Math.random() * 120;
+      particles.push({x:b.x/r*SUN_R, y:b.y/r*SUN_R, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+        life:1, col: Math.random() < 0.5 ? b.c1 : '#ffb000'});
+    }
+    toast(`💥 ${b.name} ist in die Sonne gestürzt!`, 'hot');
+    if (selected === b) hideInfo();
+    updateUI();
+  }
+  function escape(b){
+    b.alive = false;
+    toast(`🚀 ${b.name} ist ins Weltall davongeflogen!`, 'cold');
+    if (selected === b) hideInfo();
+    updateUI();
+  }
+
+  function recordTrails(){
+    for (const b of bodies){
+      if (!b.alive) continue;
+      const t = b.trail, last = t[t.length - 1];
+      if (!last || Math.hypot(b.x - last.x, b.y - last.y) > 2){
+        t.push({x:b.x, y:b.y});
+        if (t.length > 520) t.shift();
+      }
+    }
+  }
+
+  function updateParticles(dt){
+    for (const p of particles){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.97; p.vy *= 0.97; p.life -= dt*0.9; }
+    particles = particles.filter(p => p.life > 0);
+  }
+
+  function updateCamera(){
+    let maxR = 0;
+    for (const b of bodies) if (b.alive) maxR = Math.max(maxR, Math.hypot(b.x, b.y));
+    const target = Math.max(BASE_VIEW, Math.min(MAX_VIEW, maxR * 1.12));
+    view += (target - view) * (target > view ? 0.05 : 0.015);
+  }
+
+  // ---------- Zeichnen ----------
+  function scale(){ return (Math.min(W, H) / 2 - 12) / view; }
+  function toScreen(x, y, s){ return [W/2 + x*s, H/2 - y*s]; }
+  function planetPx(b){ const base = (Math.min(W, H)/2 - 12) / BASE_VIEW; return Math.max(3, b.size * Math.max(base, 0.6)); }
+
+  function draw(now){
+    ctx.clearRect(0, 0, W, H);
+    const s = scale();
+
+    // Sterne
+    for (const st of stars){
+      ctx.globalAlpha = 0.45 + 0.45 * Math.sin(now/1000*st.sp + st.p);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(st.x, st.y, st.s, st.s);
+    }
+    ctx.globalAlpha = 1;
+
+    // ursprüngliche Bahnen
+    if (opts.orbits){
+      ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(180,195,255,0.22)';
+      for (const p of PLANETS){ ctx.beginPath(); ctx.arc(W/2, H/2, p.r*s, 0, Math.PI*2); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+
+    // Spuren
+    if (opts.trails){
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (const b of bodies){
+        const t = b.trail, n = t.length;
+        if (n < 2) continue;
+        ctx.strokeStyle = b.c1;
+        for (let i = 0; i < n - 1; i += 10){
+          ctx.globalAlpha = 0.08 + 0.75 * (i / n) * (b.alive ? 1 : 0.4);
+          ctx.beginPath();
+          let [sx, sy] = toScreen(t[i].x, t[i].y, s); ctx.moveTo(sx, sy);
+          for (let j = i + 1; j <= Math.min(i + 10, n - 1); j++){ [sx, sy] = toScreen(t[j].x, t[j].y, s); ctx.lineTo(sx, sy); }
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    drawSun(s);
+
+    // Funken
+    for (const p of particles){
+      const [px, py] = toScreen(p.x, p.y, s);
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(px, py, 2 + 2*p.life, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Planeten
+    for (const b of bodies){
+      if (!b.alive) continue;
+      const [sx, sy] = toScreen(b.x, b.y, s);
+      const rad = planetPx(b);
+      if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40){ drawEdgeMarker(b, sx, sy); continue; }
+      drawPlanet(b, sx, sy, rad);
+      if (selected === b){
+        ctx.strokeStyle = '#ffcc33'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, rad + 6 + Math.sin(now/200)*1.5, 0, Math.PI*2); ctx.stroke();
+      }
+      if (opts.arrows) drawArrows(b, sx, sy, s);
+      if (opts.names){
+        ctx.font = 'bold 13px "Trebuchet MS", Verdana, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        const ly = sy + rad + (b.name === 'Saturn' ? 8 : 4);
+        ctx.strokeText(b.name, sx, ly); ctx.fillStyle = '#fff'; ctx.fillText(b.name, sx, ly);
+      }
+    }
+  }
+
+  function drawSun(s){
+    const rs = SUN_R * s;
+    const glowR = rs * (2.3 + sunFlash * 1.8);
+    const g = ctx.createRadialGradient(W/2, H/2, rs*0.8, W/2, H/2, glowR);
+    g.addColorStop(0, `rgba(255,190,60,${0.55 + sunFlash*0.4})`);
+    g.addColorStop(1, 'rgba(255,140,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W/2, H/2, glowR, 0, Math.PI*2); ctx.fill();
+    const c = ctx.createRadialGradient(W/2 - rs*0.3, H/2 - rs*0.3, rs*0.1, W/2, H/2, rs);
+    c.addColorStop(0, '#fffbe0'); c.addColorStop(0.5, '#ffd23a'); c.addColorStop(1, '#ff8a00');
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(W/2, H/2, rs, 0, Math.PI*2); ctx.fill();
+    if (selected === 'sun'){
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(W/2, H/2, rs + 6, 0, Math.PI*2); ctx.stroke();
+    }
+  }
+
+  function drawPlanet(b, x, y, rad){
+    const ring = (from, to) => {
+      ctx.strokeStyle = 'rgba(226,205,150,0.9)'; ctx.lineWidth = Math.max(2, rad*0.35);
+      ctx.beginPath(); ctx.ellipse(x, y, rad*2.1, rad*0.65, -0.35, from, to); ctx.stroke();
+    };
+    if (b.name === 'Saturn') ring(Math.PI, Math.PI*2);
+
+    const g = ctx.createRadialGradient(x - rad*0.35, y - rad*0.35, rad*0.1, x, y, rad);
+    g.addColorStop(0, b.c1); g.addColorStop(1, b.c2);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+
+    if (b.name === 'Jupiter' || b.name === 'Erde'){
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.clip();
+      if (b.name === 'Jupiter'){
+        ctx.fillStyle = 'rgba(140,85,45,0.45)';
+        for (const k of [-0.55, -0.15, 0.3, 0.65]) ctx.fillRect(x - rad, y + k*rad, rad*2, rad*0.16);
+        ctx.fillStyle = 'rgba(200,70,40,0.8)';
+        ctx.beginPath(); ctx.ellipse(x + rad*0.35, y + rad*0.38, rad*0.22, rad*0.12, 0, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(70,170,80,0.85)';
+        ctx.beginPath(); ctx.ellipse(x - rad*0.3, y - rad*0.2, rad*0.4, rad*0.3, 0.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + rad*0.4, y + rad*0.35, rad*0.3, rad*0.22, -0.4, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (b.name === 'Saturn') ring(0, Math.PI);
+  }
+
+  function arrow(x, y, dx, dy, col){
+    const len = Math.hypot(dx, dy); if (len < 3) return;
+    const ux = dx/len, uy = dy/len, h = Math.min(9, len*0.45);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux*h*0.8, y + dy - uy*h*0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + dx, y + dy);
+    ctx.lineTo(x + dx - ux*h - uy*h*0.6, y + dy - uy*h + ux*h*0.6);
+    ctx.lineTo(x + dx - ux*h + uy*h*0.6, y + dy - uy*h - ux*h*0.6);
+    ctx.closePath(); ctx.fill();
+  }
+  function drawArrows(b, sx, sy, s){
+    // grün: Schwung (Geschwindigkeit)
+    const v = Math.hypot(b.vx, b.vy);
+    const lv = Math.min(80, v * 0.3);
+    if (v > 0.01) arrow(sx, sy, b.vx/v*lv, -b.vy/v*lv, '#4ade80');
+    // rot: Anziehung zur Sonne
+    const r = Math.hypot(b.x, b.y), a = GM / (r*r);
+    const distPx = r * s;
+    const la = Math.min(2.6 * Math.sqrt(a), distPx * 0.7, 80);
+    arrow(sx, sy, -b.x/r*la, b.y/r*la, '#ff6b6b');
+  }
+
+  function drawEdgeMarker(b, sx, sy){
+    const cx = W/2, cy = H/2, dx = sx - cx, dy = sy - cy, m = 26;
+    const t = Math.min((W/2 - m) / Math.abs(dx || 1e-6), (H/2 - m) / Math.abs(dy || 1e-6));
+    const ex = cx + dx*t, ey = cy + dy*t, a = Math.atan2(dy, dx);
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
+    ctx.fillStyle = b.c1; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -8); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.font = 'bold 12px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.fillText(b.name, ex - Math.cos(a)*22, ey - Math.sin(a)*16);
+  }
+
+  // ---------- Benutzeroberfläche ----------
+  function updateUI(){
+    const pct = Math.round(factor * 100);
+    $('pct').textContent = pct + ' %';
+    $('marker').style.left = (factor / 1.6 * 100) + '%';
+    const alive = bodies.filter(b => b.alive).length;
+    $('count').textContent = `${alive} von 8`;
+
+    let txt, col;
+    if (alive === 0){ txt = '😮 Alle Planeten sind weg! Drücke <b>🔄 Neu starten</b>.'; col = '#cbb8ff'; }
+    else if (factor === 0){ txt = '⛔ Die Planeten haben <b>keinen Schwung</b> mehr. Die Sonne zieht sie mit ihrer Schwerkraft direkt zu sich – sie <b>stürzen hinein</b>!'; col = '#ff5252'; }
+    else if (factor < 0.75){ txt = '🔥 <b>Viel zu langsam!</b> Die Sonne zieht stärker, als die Planeten Schwung haben. Die inneren Planeten stürzen in die Sonne.'; col = '#ff5252'; }
+    else if (factor < 0.95){ txt = '🐢 <b>Etwas zu langsam.</b> Die Planeten fallen näher zur Sonne hin. Ihre Bahn wird oval (man sagt: eine <b>Ellipse</b>).'; col = '#ffb347'; }
+    else if (factor < 1.05){ txt = '✅ <b>Genau richtig!</b> Schwung und Anziehung der Sonne sind im Gleichgewicht. Die Planeten fliegen schön im Kreis.'; col = '#4ade80'; }
+    else if (factor < 1.35){ txt = '🐇 <b>Zu schnell!</b> Die Planeten haben zu viel Schwung und fliegen weiter nach aussen. Die Sonne zieht sie aber wieder zurück – die Bahn wird oval.'; col = '#ffb347'; }
+    else { txt = '🚀 <b>Viel zu schnell!</b> Die Sonne kann die Planeten nicht mehr festhalten. Sie fliegen davon ins Weltall!'; col = '#b48cff'; }
+    if (alive > 0 && alive < 8) txt += '<br><small>Verschwundene Planeten kommen mit «Neu starten» zurück.</small>';
+    $('hint').innerHTML = txt; $('hint').style.borderLeftColor = col;
+  }
+
+  function toast(msg, cls = ''){
+    const el = document.createElement('div');
+    el.className = 'toast ' + cls; el.textContent = msg;
+    const box = $('toasts'); box.appendChild(el);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 700); }, 3200);
+  }
+
+  function showInfo(title, text){
+    $('infoTitle').textContent = title; $('infoText').textContent = text;
+    $('info').classList.remove('hidden'); $('tapHint').classList.add('hidden');
+  }
+  function hideInfo(){ selected = null; $('info').classList.add('hidden'); }
+
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top, s = scale();
+    let best = null, bestD = Infinity;
+    for (const b of bodies){
+      if (!b.alive) continue;
+      const [sx, sy] = toScreen(b.x, b.y, s);
+      const d = Math.hypot(mx - sx, my - sy);
+      if (d < Math.max(20, planetPx(b) + 10) && d < bestD){ best = b; bestD = d; }
+    }
+    if (best){
+      selected = best;
+      showInfo(`${best.emoji} ${best.name} – Planet Nr. ${best.idx + 1}`, best.fact);
+    } else if (Math.hypot(mx - W/2, my - H/2) < Math.max(22, SUN_R * s + 6)){
+      selected = 'sun'; showInfo('☀️ Die Sonne', SUN_FACT);
+    }
+  });
+  $('infoClose').onclick = hideInfo;
+
+  $('bStop').onclick   = () => { setFactor(0); toast('⛔ Planeten angehalten – was passiert jetzt?'); };
+  $('bNormal').onclick = () => setFactor(1);
+  $('bSlow').onclick   = () => setFactor(factor - 0.1);
+  $('bFast').onclick   = () => setFactor(factor + 0.1);
+  $('bReset').onclick  = () => { reset(); toast('🔄 Alles wieder wie am Anfang!'); };
+  $('bPause').onclick  = togglePause;
+  function togglePause(){
+    paused = !paused;
+    $('bPause').innerHTML = paused ? '▶️<span>Weiter</span>' : '⏸️<span>Pause</span>';
+    $('pausedBadge').classList.toggle('hidden', !paused);
+  }
+
+  $('tTrails').onchange = e => opts.trails = e.target.checked;
+  $('tOrbits').onchange = e => opts.orbits = e.target.checked;
+  $('tNames').onchange  = e => opts.names  = e.target.checked;
+  $('tArrows').onchange = e => { opts.arrows = e.target.checked; $('legend').classList.toggle('hidden', !opts.arrows); };
+  $('tFast').onchange   = e => timeFast = e.target.checked;
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space'){ e.preventDefault(); togglePause(); }
+    else if (e.key === 'ArrowLeft') setFactor(factor - 0.1);
+    else if (e.key === 'ArrowRight') setFactor(factor + 0.1);
+  });
+
+  const fullBtn = $('fullBtn');
+  if (!document.documentElement.requestFullscreen) fullBtn.classList.add('hidden');
+  fullBtn.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  };
+
+  // ---------- Hauptschleife ----------
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused){
+      const sim = dt * (timeFast ? 3 : 1);
+      const n = Math.min(400, Math.max(1, Math.ceil(sim / 0.0012)));
+      for (let i = 0; i < n; i++) physics(sim / n);
+      recordTrails();
+      updateParticles(dt);
+    }
+    sunFlash = Math.max(0, sunFlash - dt * 1.2);
+    updateCamera();
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
