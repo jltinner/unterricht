@@ -6,32 +6,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Unterricht – Animationen</title>
+<title>Unterrichtsanimationen Joel Tinner</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfcfe,#0f1626);--grid:light-dark(#dde8f4,#1a2640);--ink:light-dark(#14213d,#e8edf8);--mut:light-dark(#566380,#a1aec8);--card:light-dark(#fff,#152039);--line:light-dark(#c9d6e6,#2a3a5c)}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
-h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.02em;margin:0}
-.lead{color:var(--mut);margin:8px 0 28px}
+h1{font-size:clamp(30px,5vw,50px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.lead{color:var(--mut);margin:8px 0 12px}
+h2{font-size:24px;font-weight:800;color:var(--c);margin:28px 0 12px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-a.card{display:block;padding:22px 20px;background:var(--card);border:1px solid var(--line);border-top:6px solid #2350d8;border-radius:14px;color:inherit;text-decoration:none;font-size:21px;font-weight:800;line-height:1.2;transition:transform .15s,box-shadow .15s}
-a.card:nth-child(4n+2){border-top-color:#d4245a}
-a.card:nth-child(4n+3){border-top-color:#c46a2b}
-a.card:nth-child(4n+4){border-top-color:#1d7a46}
+a.card{display:block;padding:22px 20px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;color:inherit;text-decoration:none;font-size:21px;font-weight:800;line-height:1.2;transition:transform .15s,box-shadow .15s}
 a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.12);outline:none}
 </style>
 </head>
 <body>
 <main>
-<h1>Unterricht</h1>
+<h1>Unterrichtsanimationen Joel Tinner</h1>
 <p class="lead">Wähle eine Animation.</p>
-<div class="grid">
-{% assign files = site.static_files | where: "extname", ".html" | sort: "basename" %}
-{% for f in files %}<a class="card" href="{{ f.path | remove_first: '/' }}">{{ f.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize }}</a>
+{% assign alle = site.static_files | where: "extname", ".html" %}
+{% assign faecher = "mathematik|Mathematik|#2350d8;natur-und-technik|Natur und Technik|#1d7a46;medien-und-informatik|Medien und Informatik|#7b3fc4;musik|Musik|#d4245a;sport|Sport|#d98200" | split: ";" %}
+{% for fach in faecher %}{% assign p = fach | split: "|" %}{% assign ordner = "/" | append: p[0] | append: "/" %}
+{% assign liste = alle | where_exp: "f", "f.path contains ordner" | sort: "basename" %}
+{% if liste.size > 0 %}<section style="--c:{{ p[2] }}"><h2>{{ p[1] }}</h2><div class="grid">
+{% for f in liste %}<a class="card" href="{{ f.path | remove_first: '/' }}">{{ f.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize }}</a>
+{% endfor %}</div></section>{% endif %}
 {% endfor %}
-</div>
+{% assign weitere = "" | split: "" %}{% for f in alle %}{% assign teile = f.path | split: "/" %}{% if teile.size == 2 %}{% assign weitere = weitere | push: f %}{% endif %}{% endfor %}
+{% if weitere.size > 0 %}<section style="--c:#566380"><h2>Weitere</h2><div class="grid">
+{% for f in weitere %}<a class="card" href="{{ f.path | remove_first: '/' }}">{{ f.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize }}</a>
+{% endfor %}</div></section>{% endif %}
 </main>
 </body>
 </html>
